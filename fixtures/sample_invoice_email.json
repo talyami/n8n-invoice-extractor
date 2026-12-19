@@ -1,0 +1,24 @@
+{
+  "description": "Paste this JSON into n8n 'Pin Data' on Gmail Trigger (Invoices) to test Workflow #1 without connecting a live inbox.",
+  "input_pin_data": {
+    "id": "msg_dryrun_001",
+    "subject": "Invoice #INV-2026-4418 from Cloudflare Inc.",
+    "from": {
+      "text": "billing@cloudflare.com"
+    },
+    "text": "Cloudflare Inc.\nInvoice Number: INV-2026-4418\nInvoice Date: 2026-12-02\nDue Date: 2026-12-16\nCurrency: USD\nPro Plan Monthly Renewal: $20.00\nSubtotal: $20.00\nTax: $0.00\nTotal Due: $20.00"
+  },
+  "expected_sheet_row": {
+    "email_id": "msg_dryrun_001",
+    "vendor": "Cloudflare Inc.",
+    "invoice_number": "INV-2026-4418",
+    "invoice_date": "2026-12-02",
+    "due_date": "2026-12-16",
+    "currency": "USD",
+    "subtotal": 20,
+    "tax": 0,
+    "total": 20,
+    "math_mismatch": false,
+    "category": "Infrastructure"
+  }
+}

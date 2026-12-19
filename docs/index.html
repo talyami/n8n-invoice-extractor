@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>n8n AI Workflow Linter &amp; LLM Provider Swapper (Free Client-Side Tool)</title>
+  <meta name="description" content="Audit n8n workflow JSON files for Set v3.4 field drops, missing Sheets dedupe, uncapped max_tokens, missing timeouts, and leaked API keys. Swap between OpenAI, OpenRouter, Groq, and local Ollama in one click." />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0ea5e9;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+      font-size: 0.98rem;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .badge {
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    button, .btn-link {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover, .btn-link:hover {
+      border-color: var(--accent);
+    }
+    button.primary, .btn-link.primary {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #082f49;
+    }
+    button.primary:hover, .btn-link.primary:hover {
+      background: var(--accent);
+    }
+    textarea {
+      width: 100%;
+      min-height: 330px;
+      background: #0b1220;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      resize: vertical;
+    }
+    .drop-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .summary {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(34,197,94,0.4); }
+    .pill.warn { color: var(--warn); border-color: rgba(245,158,11,0.4); }
+    .pill.err { color: var(--err); border-color: rgba(239,68,68,0.4); }
+    .finding {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--warn);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+    }
+    .finding.error { border-left-color: var(--err); }
+    .finding.pass { border-left-color: var(--ok); }
+    .finding-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .finding-node {
+      color: var(--accent);
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+    }
+    .finding-fix {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .swap-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .swap-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .swap-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .cta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 26px;
+    }
+    @media (max-width: 860px) {
+      .cta-grid { grid-template-columns: 1fr; }
+    }
+    .cta-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cta-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+    .cta-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>n8n AI Workflow Linter &amp; LLM Provider Swapper</h1>
+      <p class="sub">
+        Paste or drop any n8n workflow JSON to catch 8 silent production bugs (Set v3.4 field drops, duplicate Sheets appends, batch Code node crashes, missing timeouts, uncapped max_tokens, and leaked keys) and switch between OpenAI, OpenRouter, Groq, or local Ollama in one click.
+      </p>
+      <div class="badge-row">
+        <span class="badge">100% Client-Side (Your JSON Never Leaves Your Browser)</span>
+        <span class="badge">Zero Login</span>
+        <span class="badge">Native n8n v1.x Checks</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Paste or Upload n8n Workflow JSON</h2>
+        <div class="toolbar">
+          <button type="button" id="btnLoadBuggy">Load Buggy Example</button>
+          <button type="button" id="btnLoadClean">Load Clean Invoice Extractor</button>
+          <button type="button" id="btnUpload">Upload .json</button>
+          <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
+          <button type="button" class="primary" id="btnAudit">Run Audit</button>
+        </div>
+        <textarea id="jsonInput" spellcheck="false" placeholder="Paste your exported n8n workflow JSON here..."></textarea>
+        <div class="drop-hint">Tip: You can also drag and drop a .json file directly onto the text box.</div>
+      </section>
+
+      <section class="card">
+        <h2>2. Audit Results &amp; Provider Swapper</h2>
+        <div class="summary" id="summaryBar"></div>
+        <div id="findingsList"></div>
+
+        <div class="swap-box">
+          <h2>3. One-Click LLM Provider Swapper</h2>
+          <div class="swap-row">
+            <select id="providerSelect">
+              <option value="openai">OpenAI (gpt-4o-mini)</option>
+              <option value="openrouter">OpenRouter (openai/gpt-4o-mini)</option>
+              <option value="groq">Groq (llama-3.3-70b-versatile)</option>
+              <option value="ollama">Local Ollama ($0 - qwen2.5:7b)</option>
+            </select>
+            <input type="text" id="modelInput" placeholder="Model name (optional override)" />
+          </div>
+          <div class="swap-note" id="providerNote"></div>
+          <div class="toolbar">
+            <button type="button" class="primary" id="btnSwap">Apply Provider Swap</button>
+            <button type="button" id="btnDownload">Download Patched JSON</button>
+            <button type="button" id="btnCopy">Copy JSON</button>
+          </div>
+          <div class="drop-hint" id="swapStatus"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="cta-grid">
+      <div class="cta-card">
+        <div>
+          <h3>Free Gmail Invoice Extractor ($0)</h3>
+          <p>Download the clean, tested n8n workflow ZIP with the 17-column Google Sheets CSV template, dry-run Pin Data fixture, and Google OAuth setup notes.</p>
+        </div>
+        <a class="btn-link" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Get Free ZIP on Gumroad</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <h3>Full 5-Workflow AI Ops Pack ($19 with LAUNCH10)</h3>
+          <p>Includes Invoice Extractor, AI Lead Scorer + Gmail Drafts, Support Inbox Triage (missing-KB guard), 1-to-4 Content Repurposer (claims_to_verify), and Daily 8 AM Briefing.</p>
+        </div>
+        <a class="btn-link primary" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/LAUNCH10" target="_blank" rel="noopener">Get All 5 Workflows ($19)</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <h3>Custom n8n Setup for Your Team ($150 Flat)</h3>
+          <p>Want one of these workflows installed on your n8n Cloud or Docker instance, wired to your credentials, and verified on real data? Fixed scope, no retainer.</p>
+        </div>
+        <a class="btn-link" href="mailto:sidehustlerskits@gmail.com?subject=Fixed-Scope%20n8n%20Workflow%20Setup">Email sidehustlerskits@gmail.com</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>Open source (MIT) &middot; Built by SideHustle Kits</span>
+      <span><a href="https://github.com/talyami/n8n-invoice-extractor" target="_blank" rel="noopener">GitHub Repository &amp; CLI</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const PROVIDERS = {
+      openai: {
+        label: 'OpenAI',
+        endpoint: 'https://api.openai.com/v1/chat/completions',
+        model: 'gpt-4o-mini',
+        notes: 'Use Header Auth credential: Authorization: Bearer sk-...'
+      },
+      openrouter: {
+        label: 'OpenRouter',
+        endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+        model: 'openai/gpt-4o-mini',
+        notes: 'Use Header Auth credential: Authorization: Bearer sk-or-...'
+      },
+      groq: {
+        label: 'Groq',
+        endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+        model: 'llama-3.3-70b-versatile',
+        notes: 'Use Header Auth credential: Authorization: Bearer gsk_...'
+      },
+      ollama: {
+        label: 'Local Ollama ($0)',
+        endpoint: 'http://localhost:11434/v1/chat/completions',
+        model: 'qwen2.5:7b',
+        notes: 'Zero ongoing API fees. Replace localhost with host.docker.internal if n8n runs in Docker.'
+      }
+    };
+
+    const SECRET_PATTERNS = [
+      { name: 'OpenAI key', re: /\bsk-[A-Za-z0-9_-]{20,}\b/ },
+      { name: 'OpenRouter key', re: /\bsk-or-v1-[A-Za-z0-9]{20,}\b/ },
+      { name: 'Groq key', re: /\bgsk_[A-Za-z0-9]{20,}\b/ },
+      { name: 'Anthropic key', re: /\bsk-ant-[A-Za-z0-9_-]{20,}\b/ },
+      { name: 'Hardcoded Bearer token', re: /Bearer\s+[A-Za-z0-9._-]{24,}/ }
+    ];
+
+    const BUGGY_SAMPLE = {
+      name: 'Typical Broken Invoice Extractor',
+      nodes: [
+        {
+          id: '1', name: 'Gmail Trigger (Invoices)', type: 'n8n-nodes-base.gmailTrigger', typeVersion: 1.1, position: [0, 80],
+          parameters: { filters: { q: 'has:attachment invoice' } }
+        },
+        {
+          id: '2', name: 'Set Config', type: 'n8n-nodes-base.set', typeVersion: 3.4, position: [220, 80],
+          parameters: {
+            assignments: {
+              assignments: [
+                { id: 'a1', name: 'llm_endpoint', value: 'https://api.openai.com/v1/chat/completions', type: 'string' },
+                { id: 'a2', name: 'llm_model', value: 'gpt-4o-mini', type: 'string' }
+              ]
+            }
+          }
+        },
+        {
+          id: '3', name: 'AI Extract Invoice JSON', type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, position: [440, 80],
+          parameters: {
+            method: 'POST',
+            url: '={{ $json.llm_endpoint }}',
+            jsonBody: "={{ JSON.stringify({ model: $json.llm_model, messages: [{ role: 'user', content: 'Extract invoice JSON: ' + ($json.subject || '') + ' ' + ($json.text || '') }] }) }}"
+          }
+        },
+        {
+          id: '4', name: 'Parse Fields', type: 'n8n-nodes-base.code', typeVersion: 2, position: [660, 80],
+          parameters: {
+            jsCode: "const items = $input.all();\nreturn items.map(item => {\n  const mail = $('Gmail Trigger (Invoices)').item.json;\n  return { json: { email_id: mail.id, raw: item.json } };\n});"
+          }
+        },
+        {
+          id: '5', name: 'Append to Sheets', type: 'n8n-nodes-base.googleSheets', typeVersion: 4.5, position: [880, 80],
+          parameters: { operation: 'append' }
+        }
+      ],
+      connections: {
+        'Gmail Trigger (Invoices)': { main: [[{ node: 'Set Config', type: 'main', index: 0 }]] },
+        'Set Config': { main: [[{ node: 'AI Extract Invoice JSON', type: 'main', index: 0 }]] },
+        'AI Extract Invoice JSON': { main: [[{ node: 'Parse Fields', type: 'main', index: 0 }]] },
+        'Parse Fields': { main: [[{ node: 'Append to Sheets', type: 'main', index: 0 }]] }
+      }
+    };
+
+    const CLEAN_SAMPLE = {
+      name: 'Free Gmail Invoice Extractor to Google Sheets (Any LLM)',
+      nodes: [
+        {
+          id: '4562c320-732b-45d5-a459-6de19c62900a',
+          name: 'Gmail Trigger (Invoices)',
+          type: 'n8n-nodes-base.gmailTrigger',
+          typeVersion: 1.1,
+          position: [0, 80],
+          parameters: {
+            pollTimes: { item: [{ mode: 'everyX', value: 15, unit: 'minutes' }] },
+            simple: false,
+            filters: { q: 'has:attachment (invoice OR receipt OR billing) -label:InvoiceLogged' },
+            options: { downloadAttachments: true }
+          }
+        },
+        {
+          id: '52e01b69-8d99-4c7b-862f-e92cae86a736',
+          name: 'Set Config',
+          type: 'n8n-nodes-base.set',
+          typeVersion: 3.4,
+          position: [240, 80],
+          parameters: {
+            includeOtherFields: true,
+            assignments: {
+              assignments: [
+                { id: '847f2f1c-7082-4d37-abe9-d4172a7d903a', name: 'llm_endpoint', value: 'https://api.openai.com/v1/chat/completions', type: 'string' },
+                { id: '65aee7b4-d124-4d40-99e5-238fd64fa762', name: 'llm_model', value: 'gpt-4o-mini', type: 'string' },
+                { id: 'fdb552de-5bdd-4f24-83f2-107feebab223', name: 'spreadsheet_id', value: 'REPLACE_WITH_GOOGLE_SHEET_ID', type: 'string' },
+                { id: 'a1b2c3d4-1111-4000-8000-000000000001', name: 'max_tokens', value: 600, type: 'number' },
+                { id: 'a1b2c3d4-1111-4000-8000-000000000002', name: 'timeout_ms', value: 30000, type: 'number' }
+              ]
+            }
+          }
+        },
+        {
+          id: '24a400a1-d31e-49dc-9fa1-cdeafa93e0f4',
+          name: 'AI Extract Invoice JSON',
+          type: 'n8n-nodes-base.httpRequest',
+          typeVersion: 4.2,
+          position: [480, 80],
+          parameters: {
+            method: 'POST',
+            url: "={{ $('Set Config').item.json.llm_endpoint }}",
+            authentication: 'genericCredentialType',
+            genericAuthType: 'httpHeaderAuth',
+            sendBody: true,
+            specifyBody: 'json',
+            jsonBody: "={{ JSON.stringify({ model: $('Set Config').item.json.llm_model, max_tokens: Number($('Set Config').item.json.max_tokens || 600), response_format: { type: 'json_object' }, temperature: 0, messages: [ { role: 'system', content: 'Extract invoice fields as strict raw JSON (no markdown fences) with keys: vendor, invoice_number, invoice_date, due_date, currency, subtotal, tax, total, category, summary. Use empty string for missing text and 0 for missing numbers.' }, { role: 'user', content: 'Subject: ' + ($('Gmail Trigger (Invoices)').item.json.subject || '') + '\\nFrom: ' + ($('Gmail Trigger (Invoices)').item.json.from?.text || '') + '\\nBody:\\n' + ($('Gmail Trigger (Invoices)').item.json.text || '').slice(0, 6000) } ] }) }}",
+            options: { timeout: "={{ $('Set Config').item.json.timeout_ms || 30000 }}" }
+          }
+        },
+        {
+          id: '207f0ef9-cff2-4f57-96e7-d0a0569ec1d6',
+          name: 'Parse & Normalize Fields',
+          type: 'n8n-nodes-base.code',
+          typeVersion: 2,
+          position: [720, 80],
+          parameters: {
+            jsCode: "const items = $input.all();\nconst mails = $('Gmail Trigger (Invoices)').all();\nconst toNum = (v) => {\n  const n = Number(String(v ?? 0).replace(/[^0-9.-]/g, ''));\n  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;\n};\nreturn items.map((item, idx) => {\n  const rawContent = item.json.choices?.[0]?.message?.content || '{}';\n  const cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  let parsed = {};\n  try { parsed = JSON.parse(cleaned); } catch (e) { parsed = { vendor: 'PARSE_ERROR', summary: rawContent }; }\n  const mail = (mails[idx] || mails[0])?.json || {};\n  const subtotal = toNum(parsed.subtotal);\n  const tax = toNum(parsed.tax);\n  const total = toNum(parsed.total);\n  const hasNumbers = subtotal > 0 || tax > 0 || total > 0;\n  const mathDiff = hasNumbers ? Number((total - (subtotal + tax)).toFixed(2)) : 0;\n  const mathMismatch = hasNumbers && Math.abs(mathDiff) > 0.02;\n  return {\n    json: {\n      logged_at: new Date().toISOString(),\n      email_id: mail.id || '',\n      sender: mail.from?.text || '',\n      subject: mail.subject || '',\n      vendor: parsed.vendor || '',\n      invoice_number: parsed.invoice_number || '',\n      invoice_date: parsed.invoice_date || '',\n      due_date: parsed.due_date || '',\n      currency: parsed.currency || 'USD',\n      subtotal, tax, total,\n      math_mismatch: mathMismatch,\n      math_diff: mathDiff,\n      category: parsed.category || 'Uncategorized',\n      summary: parsed.summary || '',\n      usage_tokens: item.json.usage?.total_tokens ?? ''\n    }\n  };\n});"
+          }
+        },
+        {
+          id: '0fa2b4d5-e01d-449c-817b-616c2b06315e',
+          name: 'Upsert to Google Sheets (Dedupe)',
+          type: 'n8n-nodes-base.googleSheets',
+          typeVersion: 4.5,
+          position: [960, 80],
+          parameters: {
+            operation: 'appendOrUpdate',
+            documentId: { __rl: true, value: "={{ $('Set Config').item.json.spreadsheet_id }}", mode: 'id' },
+            sheetName: { __rl: true, value: 'Invoices', mode: 'name' },
+            columns: { mappingMode: 'autoMapInputData', matchingColumns: ['email_id'], value: {} }
+          }
+        }
+      ],
+      connections: {
+        'Gmail Trigger (Invoices)': { main: [[{ node: 'Set Config', type: 'main', index: 0 }]] },
+        'Set Config': { main: [[{ node: 'AI Extract Invoice JSON', type: 'main', index: 0 }]] },
+        'AI Extract Invoice JSON': { main: [[{ node: 'Parse & Normalize Fields', type: 'main', index: 0 }]] },
+        'Parse & Normalize Fields': { main: [[{ node: 'Upsert to Google Sheets (Dedupe)', type: 'main', index: 0 }]] }
+      }
+    };
+
+    function getDownstreamNodes(workflow, sourceName) {
+      const conn = workflow.connections?.[sourceName]?.main || [];
+      const names = [];
+      for (const branch of conn) {
+        for (const edge of branch || []) {
+          if (edge?.node) names.push(edge.node);
+        }
+      }
+      return names;
+    }
+
+    function lintN8nWorkflow(workflow) {
+      const findings = [];
+      if (!workflow || !Array.isArray(workflow.nodes)) {
+        return [{
+          id: 'INVALID_JSON',
+          severity: 'error',
+          node: 'Workflow Root',
+          message: 'Missing top-level "nodes" array. Export a valid n8n workflow JSON file.',
+          fix: 'In n8n, open the workflow menu and choose Download.'
+        }];
+      }
+
+      const nodesByName = new Map(workflow.nodes.map((n) => [n.name, n]));
+      const rawText = JSON.stringify(workflow);
+
+      for (const pat of SECRET_PATTERNS) {
+        if (pat.re.test(rawText)) {
+          findings.push({
+            id: 'HARDCODED_SECRET_LEAK',
+            severity: 'error',
+            node: 'Workflow JSON',
+            message: 'Possible hardcoded ' + pat.name + ' detected in workflow JSON.',
+            fix: 'Move API keys into an n8n Header Auth credential or $env variable before sharing.'
+          });
+        }
+      }
+
+      for (const node of workflow.nodes) {
+        const type = String(node.type || '');
+        const params = node.parameters || {};
+        const paramsStr = JSON.stringify(params);
+
+        if (type === 'n8n-nodes-base.set' && Number(node.typeVersion || 1) >= 3 && params.includeOtherFields !== true) {
+          const assignedNames = new Set((params.assignments?.assignments || []).map((a) => a.name));
+          for (const nextName of getDownstreamNodes(workflow, node.name)) {
+            const nextNode = nodesByName.get(nextName);
+            if (!nextNode) continue;
+            const nextStr = JSON.stringify(nextNode.parameters || {});
+            const refs = [...nextStr.matchAll(/\$json\.([A-Za-z0-9_]+)/g)].map((m) => m[1]);
+            const droppedRefs = [...new Set(refs.filter((r) => !assignedNames.has(r)))];
+            if (droppedRefs.length > 0) {
+              findings.push({
+                id: 'SET_DROPS_TRIGGER_FIELDS',
+                severity: 'error',
+                node: node.name + ' -> ' + nextNode.name,
+                message: 'Set v' + node.typeVersion + ' omits includeOtherFields: true, so ' + nextNode.name + ' reads undefined for: ' + droppedRefs.map((r) => '$json.' + r).join(', ') + '.',
+                fix: "Set includeOtherFields: true on the Set node, or reference the trigger node explicitly via $('Trigger Name').item.json."
+              });
+            }
+          }
+        }
+
+        if (type === 'n8n-nodes-base.googleSheets') {
+          const op = params.operation || 'append';
+          const matching = params.columns?.matchingColumns || [];
+          if (op === 'append' || (op === 'appendOrUpdate' && matching.length === 0)) {
+            findings.push({
+              id: 'SHEETS_APPEND_NO_DEDUPE',
+              severity: 'warn',
+              node: node.name,
+              message: 'Google Sheets node uses operation="' + op + '" with no matchingColumns key. Retried triggers create duplicate rows.',
+              fix: 'Switch operation to appendOrUpdate and set matchingColumns (for example ["email_id"]).'
+            });
+          }
+        }
+
+        if (type === 'n8n-nodes-base.httpRequest') {
+          const isLlmCall = /chat\/completions|llm_endpoint|messages|openai|openrouter|groq|ollama|anthropic/i.test(paramsStr);
+          if (isLlmCall) {
+            if (!params.options?.timeout) {
+              findings.push({
+                id: 'HTTP_MISSING_TIMEOUT',
+                severity: 'warn',
+                node: node.name,
+                message: 'LLM HTTP Request has no timeout configured. Local Ollama or stalled API calls can hang executions.',
+                fix: 'Set options.timeout (for example 30000 ms or an expression referencing Set Config).'
+              });
+            }
+            if (!/max_tokens|max_completion_tokens/i.test(paramsStr)) {
+              findings.push({
+                id: 'LLM_MISSING_MAX_TOKENS',
+                severity: 'warn',
+                node: node.name,
+                message: 'LLM request payload does not set max_tokens, leaving token spend uncapped.',
+                fix: 'Pass max_tokens in jsonBody (for example 600 for structured extraction).'
+              });
+            }
+            if (/extract|json|schema/i.test(paramsStr) && !/temperature\s*:\s*0\b/.test(paramsStr)) {
+              findings.push({
+                id: 'LLM_NONZERO_EXTRACTION_TEMP',
+                severity: 'warn',
+                node: node.name,
+                message: 'Structured JSON extraction call does not pin temperature: 0.',
+                fix: 'Add temperature: 0 and response_format: { type: "json_object" } for deterministic output.'
+              });
+            }
+          }
+        }
+
+        if (type.includes('nodes-langchain') || (type.startsWith('@') && !type.startsWith('n8n-nodes-base.'))) {
+          findings.push({
+            id: 'COMMUNITY_OR_LANGCHAIN_NODE',
+            severity: 'warn',
+            node: node.name,
+            message: 'Uses non-core node "' + type + '", which can break across n8n upgrades or lock you into one provider.',
+            fix: 'Replace with a native n8n-nodes-base.httpRequest node targeting /v1/chat/completions.'
+          });
+        }
+
+        if (type === 'n8n-nodes-base.code') {
+          const code = String(params.jsCode || '');
+          if (code.includes('$input.all()') && /\$\([^)]+\)\.item\b/.test(code)) {
+            findings.push({
+              id: 'CODE_NODE_ITEM_IN_BATCH',
+              severity: 'error',
+              node: node.name,
+              message: "Code node uses $('Node').item inside a $input.all() batch script. Multi-item polls throw item-pairing errors in n8n.",
+              fix: "Use const src = $('Node').all(); and index by loop position: (src[idx] || src[0])?.json."
+            });
+          }
+        }
+      }
+
+      return findings;
+    }
+
+    function swapLlmProvider(workflow, providerKey, modelOverride) {
+      const provider = PROVIDERS[providerKey];
+      const cloned = JSON.parse(JSON.stringify(workflow));
+      const targetModel = (modelOverride || provider.model).trim();
+      let changes = 0;
+
+      for (const node of cloned.nodes || []) {
+        if (node.type === 'n8n-nodes-base.set' && Array.isArray(node.parameters?.assignments?.assignments)) {
+          for (const a of node.parameters.assignments.assignments) {
+            if (a.name === 'llm_endpoint') {
+              a.value = provider.endpoint;
+              changes++;
+            } else if (a.name === 'llm_model') {
+              a.value = targetModel;
+              changes++;
+            }
+          }
+        }
+        if (node.type === 'n8n-nodes-base.httpRequest' && typeof node.parameters?.url === 'string') {
+          if (/\/v1\/chat\/completions/i.test(node.parameters.url) && !node.parameters.url.startsWith('={{')) {
+            node.parameters.url = provider.endpoint;
+            changes++;
+          }
+        }
+        if (node.type === 'n8n-nodes-base.code' && typeof node.parameters?.jsCode === 'string') {
+          const before = node.parameters.jsCode;
+          let next = before.replace(/https?:\/\/[^\s'"]+\/v1\/chat\/completions/g, provider.endpoint);
+          next = next.replace(/(llm_model:\s*['"])([^'"]+)(['"])/g, '$1' + targetModel + '$3');
+          if (next !== before) {
+            node.parameters.jsCode = next;
+            changes++;
+          }
+        }
+      }
+      return { workflow: cloned, changes, provider: Object.assign({}, provider, { model: targetModel }) };
+    }
+
+    const jsonInput = document.getElementById('jsonInput');
+    const summaryBar = document.getElementById('summaryBar');
+    const findingsList = document.getElementById('findingsList');
+    const providerSelect = document.getElementById('providerSelect');
+    const modelInput = document.getElementById('modelInput');
+    const providerNote = document.getElementById('providerNote');
+    const swapStatus = document.getElementById('swapStatus');
+    const fileInput = document.getElementById('fileInput');
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function runAudit() {
+      swapStatus.textContent = '';
+      let parsed;
+      try {
+        parsed = JSON.parse(jsonInput.value);
+      } catch (e) {
+        summaryBar.innerHTML = '<span class="pill err">Invalid JSON</span>';
+        findingsList.innerHTML = '<div class="finding error"><div class="finding-head"><span>JSON_PARSE_ERROR</span></div><div>' + esc(e.message) + '</div></div>';
+        return;
+      }
+
+      const findings = lintN8nWorkflow(parsed);
+      const errCount = findings.filter((f) => f.severity === 'error').length;
+      const warnCount = findings.filter((f) => f.severity === 'warn').length;
+      const nodeCount = Array.isArray(parsed.nodes) ? parsed.nodes.length : 0;
+
+      summaryBar.innerHTML =
+        '<span class="pill">' + nodeCount + ' nodes</span>' +
+        '<span class="pill ' + (errCount ? 'err' : 'ok') + '">' + errCount + ' errors</span>' +
+        '<span class="pill ' + (warnCount ? 'warn' : 'ok') + '">' + warnCount + ' warnings</span>';
+
+      if (findings.length === 0) {
+        findingsList.innerHTML = '<div class="finding pass"><div class="finding-head"><span>ALL 8 CHECKS PASSED</span></div><div>No Set field drops, batch pairing bugs, missing Sheets dedupe, missing timeouts, uncapped max_tokens, or leaked secrets found.</div></div>';
+        return;
+      }
+
+      findingsList.innerHTML = findings.map((f) =>
+        '<div class="finding ' + esc(f.severity) + '">' +
+          '<div class="finding-head"><span>' + esc(f.id) + '</span><span class="finding-node">' + esc(f.node) + '</span></div>' +
+          '<div>' + esc(f.message) + '</div>' +
+          '<div class="finding-fix">Fix: ' + esc(f.fix) + '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    function updateProviderNote() {
+      const p = PROVIDERS[providerSelect.value];
+      modelInput.placeholder = p.model;
+      providerNote.textContent = p.endpoint + ' — ' + p.notes;
+    }
+
+    document.getElementById('btnLoadBuggy').addEventListener('click', () => {
+      jsonInput.value = JSON.stringify(BUGGY_SAMPLE, null, 2);
+      runAudit();
+    });
+
+    document.getElementById('btnLoadClean').addEventListener('click', () => {
+      jsonInput.value = JSON.stringify(CLEAN_SAMPLE, null, 2);
+      runAudit();
+    });
+
+    document.getElementById('btnAudit').addEventListener('click', runAudit);
+
+    document.getElementById('btnUpload').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      f.text().then((txt) => { jsonInput.value = txt; runAudit(); });
+    });
+
+    jsonInput.addEventListener('dragover', (e) => e.preventDefault());
+    jsonInput.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const f = e.dataTransfer?.files?.[0];
+      if (!f) return;
+      f.text().then((txt) => { jsonInput.value = txt; runAudit(); });
+    });
+
+    providerSelect.addEventListener('change', () => {
+      modelInput.value = '';
+      updateProviderNote();
+    });
+
+    document.getElementById('btnSwap').addEventListener('click', () => {
+      try {
+        const wf = JSON.parse(jsonInput.value);
+        const res = swapLlmProvider(wf, providerSelect.value, modelInput.value);
+        jsonInput.value = JSON.stringify(res.workflow, null, 2);
+        swapStatus.textContent = res.changes > 0
+          ? 'Updated ' + res.changes + ' field(s) to ' + res.provider.label + ' (' + res.provider.model + ').'
+          : 'No Set Config llm_endpoint/llm_model or /v1/chat/completions URL found to rewrite.';
+        runAudit();
+      } catch (e) {
+        swapStatus.textContent = 'Invalid JSON: ' + e.message;
+      }
+    });
+
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      try {
+        const wf = JSON.parse(jsonInput.value);
+        const slug = String(wf.name || 'n8n-workflow').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const blob = new Blob([JSON.stringify(wf, null, 2) + '\n'], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (slug || 'n8n-workflow') + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        swapStatus.textContent = 'Invalid JSON: ' + e.message;
+      }
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', () => {
+      navigator.clipboard?.writeText(jsonInput.value).then(() => {
+        swapStatus.textContent = 'Copied workflow JSON to clipboard.';
+      });
+    });
+
+    updateProviderNote();
+    jsonInput.value = JSON.stringify(BUGGY_SAMPLE, null, 2);
+    runAudit();
+  </script>
+</body>
+</html>
