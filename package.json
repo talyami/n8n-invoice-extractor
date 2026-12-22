@@ -1,0 +1,33 @@
+{
+  "name": "n8n-invoice-extractor-mcp",
+  "version": "1.2.0",
+  "description": "Native-node n8n Gmail invoice extractor + zero-dependency MCP server, CLI linter (9 production checks), Agent Skill, and 1-click OpenAI/OpenRouter/Groq/Ollama provider swapper.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/talyami/n8n-invoice-extractor.git"
+  },
+  "homepage": "https://talyami.github.io/n8n-invoice-extractor/",
+  "bin": {
+    "n8n-workflow-linter": "./scripts/linter.mjs",
+    "n8n-workflow-linter-mcp": "./scripts/mcp-server.mjs"
+  },
+  "scripts": {
+    "test": "node scripts/test_workflow.mjs && node scripts/test_mcp.mjs",
+    "mcp": "node scripts/mcp-server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "n8n",
+    "mcp",
+    "mcp-server",
+    "agent-skill",
+    "ollama",
+    "invoice-extractor",
+    "google-sheets",
+    "workflow-linter"
+  ]
+}

@@ -1,6 +1,10 @@
-# Gmail Invoice Extractor to Google Sheets for n8n (+ Free Workflow Linter)
+# Gmail Invoice Extractor to Google Sheets for n8n (+ Free Workflow Linter, MCP Server & Agent Skill)
+
+[![n8n-invoice-extractor MCP server](https://glama.ai/mcp/servers/talyami/n8n-invoice-extractor/badges/score.svg)](https://glama.ai/mcp/servers/talyami/n8n-invoice-extractor)
 
 A native-node n8n workflow that reads invoice and receipt emails from Gmail, extracts vendor/tax/totals as strict JSON via any OpenAI-compatible `/v1/chat/completions` endpoint (OpenAI, OpenRouter, Groq, or local Ollama), checks `subtotal + tax = total`, and upserts rows into Google Sheets by `email_id`.
+
+Includes a zero-dependency **CLI & browser static linter (9 production rules)**, a **1-click LLM provider swapper** (OpenAI, OpenRouter, Groq, native Ollama, Docker Ollama), a local **stdio MCP server**, and an **Agent Skill (`SKILL.md`)** for Claude Code, Codex, Cursor, and Gemini CLI.
 
 **Free browser tool (runs locally in your browser, no login):** [n8n AI Workflow Linter & LLM Provider Swapper](https://talyami.github.io/n8n-invoice-extractor/)
 
@@ -19,10 +23,42 @@ Most shared n8n invoice templates break in real bookkeeping for four concrete re
 - `templates/01_invoices_tracker_template.csv` — 17-column Google Sheets header matching the workflow output 1:1.
 - `fixtures/sample_invoice_email.json` — Dry-run Pin Data payload so you can test the flow before touching a live inbox.
 - `scripts/linter.mjs` — Zero-dependency CLI linter (9 production checks) + 1-click OpenAI/OpenRouter/Groq/Ollama (native or Docker) provider swapper.
-- `scripts/test_workflow.mjs` — Executable Node.js test suite (`node scripts/test_workflow.mjs`).
+- `scripts/mcp-server.mjs` — Zero-dependency Node.js stdio MCP server exposing `lint_n8n_workflow`, `swap_n8n_llm_provider`, and `get_invoice_extractor_template`.
+- `skills/n8n-workflow-audit/SKILL.md` — Agent Skill for Claude Code, Codex, Cursor, and Gemini CLI.
+- `scripts/test_workflow.mjs` & `scripts/test_mcp.mjs` — Executable Node.js test suites (`npm test`).
 - `docs/index.html` — Static single-file web UI for the linter and provider swapper (GitHub Pages).
 
-## 5-minute setup
+## Use as an MCP Server (Claude Desktop, Cursor, Windsurf, Claude Code)
+
+Requires Node.js 20+ (zero `npm install` dependencies):
+
+```json
+{
+  "mcpServers": {
+    "n8n-workflow-linter": {
+      "command": "node",
+      "args": ["/path/to/n8n-invoice-extractor/scripts/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+Available MCP tools:
+- `lint_n8n_workflow` — Audit any n8n workflow JSON against 9 production rules (field drops, batch `.item` crashes, missing Sheets dedupe, missing timeouts/max_tokens/auth, leaked keys).
+- `swap_n8n_llm_provider` — Rewrite workflow LLM endpoints and models across `openai`, `openrouter`, `groq`, `ollama`, and `ollama-docker`.
+- `get_invoice_extractor_template` — Return the verified Gmail Invoice Extractor workflow pre-configured for your chosen LLM provider plus the 17-column CSV header.
+
+### Glama MCP Directory
+
+View this MCP server on [Glama](https://glama.ai/mcp/servers/talyami/n8n-invoice-extractor) to:
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
+
+## Use as an Agent Skill
+
+Copy `skills/n8n-workflow-audit/` into your agent skills directory (for example `~/.claude/skills/n8n-workflow-audit/` or `.agents/skills/n8n-workflow-audit/`).
+
+## 5-minute n8n workflow setup
 
 1. Create a Google Sheet with a tab named `Invoices` and import `templates/01_invoices_tracker_template.csv`.
 2. In n8n, open **Workflows -> Import from File** and select `workflows/gmail-invoice-extractor-to-sheets.json`.
@@ -40,14 +76,14 @@ Most shared n8n invoice templates break in real bookkeeping for four concrete re
 Requires Node.js 20+ (zero npm packages needed):
 
 ```bash
-# Run all 5 end-to-end verification tests
-node scripts/test_workflow.mjs
+# Run all 10 workflow + MCP stdio verification tests
+npm test
 
 # Lint any n8n workflow JSON for 9 common production bugs
 node scripts/linter.mjs path/to/your-workflow.json
 
 # Swap Set Config endpoint + model to local Ollama (or ollama-docker) and print patched JSON
-node scripts/linter.mjs workflows/gmail-invoice-extractor-to-sheets.json --swap ollama > ollama-workflow.json
+node scripts/linter.mjs workflows/gmail-invoice-extractor-to-sheets.json --swap ollama-docker > ollama-workflow.json
 ```
 
 ## Downloads & full ops pack
