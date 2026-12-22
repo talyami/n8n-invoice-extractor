@@ -247,7 +247,7 @@
     <header>
       <h1>n8n AI Workflow Linter &amp; LLM Provider Swapper</h1>
       <p class="sub">
-        Paste or drop any n8n workflow JSON to catch 8 silent production bugs (Set v3.4 field drops, duplicate Sheets appends, batch Code node crashes, missing timeouts, uncapped max_tokens, and leaked keys) and switch between OpenAI, OpenRouter, Groq, or local Ollama in one click.
+        Paste or drop any n8n workflow JSON to catch 9 silent production bugs (Set v3.4 field drops, duplicate Sheets appends, batch Code node crashes, missing timeouts, missing hosted auth, uncapped max_tokens, and leaked keys) and switch between OpenAI, OpenRouter, Groq, or local Ollama (native or Docker) in one click.
       </p>
       <div class="badge-row">
         <span class="badge">100% Client-Side (Your JSON Never Leaves Your Browser)</span>
@@ -283,6 +283,7 @@
               <option value="openrouter">OpenRouter (openai/gpt-4o-mini)</option>
               <option value="groq">Groq (llama-3.3-70b-versatile)</option>
               <option value="ollama">Local Ollama ($0 - qwen2.5:7b)</option>
+              <option value="ollama-docker">Local Ollama — Docker ($0 - host.docker.internal)</option>
             </select>
             <input type="text" id="modelInput" placeholder="Model name (optional override)" />
           </div>
@@ -351,7 +352,13 @@
         label: 'Local Ollama ($0)',
         endpoint: 'http://localhost:11434/v1/chat/completions',
         model: 'qwen2.5:7b',
-        notes: 'Zero ongoing API fees. Replace localhost with host.docker.internal if n8n runs in Docker.'
+        notes: 'Zero ongoing API fees. Pick Local Ollama — Docker if n8n runs inside Docker.'
+      },
+      'ollama-docker': {
+        label: 'Local Ollama — Docker ($0)',
+        endpoint: 'http://host.docker.internal:11434/v1/chat/completions',
+        model: 'qwen2.5:7b',
+        notes: 'Use this when n8n runs in Docker and Ollama runs on your host machine ($0 ongoing fees).'
       }
     };
 
@@ -599,6 +606,25 @@
                 fix: 'Add temperature: 0 and response_format: { type: "json_object" } for deterministic output.'
               });
             }
+            const setEndpoints = workflow.nodes
+              .filter((n) => n.type === 'n8n-nodes-base.set')
+              .flatMap((n) => n.parameters?.assignments?.assignments || [])
+              .filter((a) => a.name === 'llm_endpoint')
+              .map((a) => String(a.value || ''));
+            const urlCandidate = String(params.url || '');
+            const resolvedUrlText = urlCandidate.includes('llm_endpoint') ? setEndpoints.join(' ') : urlCandidate;
+            const isHostedEndpoint = /api\.openai\.com|openrouter\.ai|api\.groq\.com|api\.anthropic\.com/i.test(resolvedUrlText);
+            const hasAuthHeader = /authorization/i.test(JSON.stringify(params.headerParameters || {}));
+            const hasAuthConfig = Boolean(params.authentication && params.authentication !== 'none');
+            if (isHostedEndpoint && !hasAuthConfig && !hasAuthHeader) {
+              findings.push({
+                id: 'HTTP_MISSING_HOSTED_AUTH',
+                severity: 'warn',
+                node: node.name,
+                message: 'Workflow targets a hosted LLM API without n8n Header Auth or an Authorization header configured.',
+                fix: 'Set authentication to genericCredentialType (httpHeaderAuth) with Authorization: Bearer YOUR_API_KEY.'
+              });
+            }
           }
         }
 
@@ -701,7 +727,7 @@
         '<span class="pill ' + (warnCount ? 'warn' : 'ok') + '">' + warnCount + ' warnings</span>';
 
       if (findings.length === 0) {
-        findingsList.innerHTML = '<div class="finding pass"><div class="finding-head"><span>ALL 8 CHECKS PASSED</span></div><div>No Set field drops, batch pairing bugs, missing Sheets dedupe, missing timeouts, uncapped max_tokens, or leaked secrets found.</div></div>';
+        findingsList.innerHTML = '<div class="finding pass"><div class="finding-head"><span>ALL 9 CHECKS PASSED</span></div><div>No Set field drops, batch pairing bugs, missing Sheets dedupe, missing timeouts, missing hosted auth, uncapped max_tokens, or leaked secrets found.</div></div>';
         return;
       }
 

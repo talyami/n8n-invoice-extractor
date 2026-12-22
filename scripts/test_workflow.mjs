@@ -13,10 +13,10 @@ const workflow = JSON.parse(fs.readFileSync(path.join(ROOT, 'workflows/gmail-inv
 const csvHeader = fs.readFileSync(path.join(ROOT, 'templates/01_invoices_tracker_template.csv'), 'utf8').trim().split(',');
 const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/sample_invoice_email.json'), 'utf8'));
 
-// 1. Clean workflow passes all 8 linter rules with 0 findings
+// 1. Clean workflow passes all 9 linter rules with 0 findings
 const cleanFindings = lintN8nWorkflow(workflow);
 assert.equal(cleanFindings.length, 0, `Expected 0 findings on shipped workflow, got: ${JSON.stringify(cleanFindings)}`);
-console.log('PASS 1: Shipped workflow passes all 8 static audit checks (0 issues).');
+console.log('PASS 1: Shipped workflow passes all 9 static audit checks (0 issues).');
 
 // 2. Execute HTTP jsonBody expression and verify email payload is intact
 const setNode = workflow.nodes.find((n) => n.name === 'Set Config');
@@ -79,17 +79,23 @@ const buggy = {
   connections: { 'Set Config': { main: [[{ node: 'Call LLM', type: 'main', index: 0 }]] } },
 };
 const bugIds = new Set(lintN8nWorkflow(buggy).map((f) => f.id));
-for (const expected of ['SET_DROPS_TRIGGER_FIELDS', 'HTTP_MISSING_TIMEOUT', 'LLM_MISSING_MAX_TOKENS', 'LLM_NONZERO_EXTRACTION_TEMP', 'CODE_NODE_ITEM_IN_BATCH', 'SHEETS_APPEND_NO_DEDUPE']) {
+for (const expected of ['SET_DROPS_TRIGGER_FIELDS', 'HTTP_MISSING_TIMEOUT', 'LLM_MISSING_MAX_TOKENS', 'LLM_NONZERO_EXTRACTION_TEMP', 'HTTP_MISSING_HOSTED_AUTH', 'CODE_NODE_ITEM_IN_BATCH', 'SHEETS_APPEND_NO_DEDUPE']) {
   assert.ok(bugIds.has(expected), `Linter missed expected rule: ${expected}`);
 }
-console.log('PASS 4: Linter catches all 6 injected bugs on test workflow.');
+console.log('PASS 4: Linter catches all 7 injected bugs on test workflow.');
 
-// 5. Provider swapper rewrites endpoint & model cleanly
+// 5. Provider swapper rewrites endpoint & model cleanly (local Ollama + Docker Ollama)
 const swapped = swapLlmProvider(workflow, 'ollama', 'llama3.2:latest');
 assert.equal(swapped.changes, 2);
 const swappedCfg = Object.fromEntries(swapped.workflow.nodes.find((n) => n.name === 'Set Config').parameters.assignments.assignments.map((a) => [a.name, a.value]));
 assert.equal(swappedCfg.llm_endpoint, 'http://localhost:11434/v1/chat/completions');
 assert.equal(swappedCfg.llm_model, 'llama3.2:latest');
-console.log('PASS 5: Provider swapper rewrites Set Config to local Ollama cleanly.');
+
+const swappedDocker = swapLlmProvider(workflow, 'ollama-docker');
+assert.equal(swappedDocker.changes, 2);
+const dockerCfg = Object.fromEntries(swappedDocker.workflow.nodes.find((n) => n.name === 'Set Config').parameters.assignments.assignments.map((a) => [a.name, a.value]));
+assert.equal(dockerCfg.llm_endpoint, 'http://host.docker.internal:11434/v1/chat/completions');
+assert.equal(dockerCfg.llm_model, 'qwen2.5:7b');
+console.log('PASS 5: Provider swapper rewrites Set Config to local Ollama and Docker Ollama cleanly.');
 
 console.log('\nAll 5 test suites passed.');

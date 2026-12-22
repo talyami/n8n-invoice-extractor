@@ -25,7 +25,13 @@ export const PROVIDERS = {
     label: 'Local Ollama ($0)',
     endpoint: 'http://localhost:11434/v1/chat/completions',
     model: 'qwen2.5:7b',
-    notes: 'Runs locally with $0 token fees. Use host.docker.internal if n8n runs in Docker.',
+    notes: 'Runs locally with $0 token fees. Use Local Ollama (Docker) if n8n runs inside Docker.',
+  },
+  'ollama-docker': {
+    label: 'Local Ollama — Docker ($0)',
+    endpoint: 'http://host.docker.internal:11434/v1/chat/completions',
+    model: 'qwen2.5:7b',
+    notes: 'Use this when n8n runs in Docker and Ollama runs on the host machine ($0 token fees).',
   },
 };
 
@@ -117,7 +123,7 @@ export function lintN8nWorkflow(workflow) {
       }
     }
 
-    // 4 & 5 & 6. HTTP Request LLM safeguards
+    // 4 & 5 & 6 & 9. HTTP Request LLM safeguards
     if (type === 'n8n-nodes-base.httpRequest') {
       const isLlmCall = /chat\/completions|llm_endpoint|messages|openai|openrouter|groq|ollama|anthropic/i.test(paramsStr);
       if (isLlmCall) {
@@ -146,6 +152,25 @@ export function lintN8nWorkflow(workflow) {
             node: node.name,
             message: 'Structured JSON extraction call does not pin temperature: 0.',
             fix: 'Add temperature: 0 and response_format: { type: "json_object" } for deterministic output.',
+          });
+        }
+        const setEndpoints = workflow.nodes
+          .filter((n) => n.type === 'n8n-nodes-base.set')
+          .flatMap((n) => n.parameters?.assignments?.assignments || [])
+          .filter((a) => a.name === 'llm_endpoint')
+          .map((a) => String(a.value || ''));
+        const urlCandidate = String(params.url || '');
+        const resolvedUrlText = urlCandidate.includes('llm_endpoint') ? setEndpoints.join(' ') : urlCandidate;
+        const isHostedEndpoint = /api\.openai\.com|openrouter\.ai|api\.groq\.com|api\.anthropic\.com/i.test(resolvedUrlText);
+        const hasAuthHeader = /authorization/i.test(JSON.stringify(params.headerParameters || {}));
+        const hasAuthConfig = Boolean(params.authentication && params.authentication !== 'none');
+        if (isHostedEndpoint && !hasAuthConfig && !hasAuthHeader) {
+          findings.push({
+            id: 'HTTP_MISSING_HOSTED_AUTH',
+            severity: 'warn',
+            node: node.name,
+            message: 'Workflow targets a hosted LLM API without n8n Header Auth or an Authorization header configured.',
+            fix: 'Set authentication to genericCredentialType (httpHeaderAuth) with Authorization: Bearer YOUR_API_KEY.',
           });
         }
       }
@@ -223,7 +248,7 @@ export function swapLlmProvider(workflow, providerKey, modelOverride) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const file = process.argv[2];
   if (!file) {
-    console.error('Usage: node scripts/linter.mjs <workflow.json> [--swap openai|openrouter|groq|ollama]');
+    console.error('Usage: node scripts/linter.mjs <workflow.json> [--swap openai|openrouter|groq|ollama|ollama-docker]');
     process.exit(2);
   }
   const wf = JSON.parse(fs.readFileSync(file, 'utf8'));

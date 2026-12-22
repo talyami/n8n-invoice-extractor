@@ -18,7 +18,7 @@ Most shared n8n invoice templates break in real bookkeeping for four concrete re
 - `workflows/gmail-invoice-extractor-to-sheets.json` — Ready-to-import n8n workflow (`gmailTrigger v1.1`, `set v3.4`, `httpRequest v4.2`, `code v2`, `googleSheets v4.5`).
 - `templates/01_invoices_tracker_template.csv` — 17-column Google Sheets header matching the workflow output 1:1.
 - `fixtures/sample_invoice_email.json` — Dry-run Pin Data payload so you can test the flow before touching a live inbox.
-- `scripts/linter.mjs` — Zero-dependency CLI linter (8 production checks) + 1-click OpenAI/OpenRouter/Groq/Ollama provider swapper.
+- `scripts/linter.mjs` — Zero-dependency CLI linter (9 production checks) + 1-click OpenAI/OpenRouter/Groq/Ollama (native or Docker) provider swapper.
 - `scripts/test_workflow.mjs` — Executable Node.js test suite (`node scripts/test_workflow.mjs`).
 - `docs/index.html` — Static single-file web UI for the linter and provider swapper (GitHub Pages).
 
@@ -32,7 +32,7 @@ Most shared n8n invoice templates break in real bookkeeping for four concrete re
    - OpenAI: `https://api.openai.com/v1/chat/completions` (`gpt-4o-mini`)
    - OpenRouter: `https://openrouter.ai/api/v1/chat/completions` (`openai/gpt-4o-mini`)
    - Groq: `https://api.groq.com/openai/v1/chat/completions` (`llama-3.3-70b-versatile`)
-   - Local Ollama ($0 ongoing token cost): `http://localhost:11434/v1/chat/completions` (`qwen2.5:7b` or `llama3.1:8b`)
+   - Local Ollama ($0 ongoing token cost): `http://localhost:11434/v1/chat/completions` (or `http://host.docker.internal:11434/v1/chat/completions` in Docker, `qwen2.5:7b` or `llama3.1:8b`)
 5. Paste `fixtures/sample_invoice_email.json` (`input_pin_data`) into **Pin Data** on the Gmail Trigger node and run once before activating.
 
 ## Run the local tests and CLI linter
@@ -43,10 +43,10 @@ Requires Node.js 20+ (zero npm packages needed):
 # Run all 5 end-to-end verification tests
 node scripts/test_workflow.mjs
 
-# Lint any n8n workflow JSON for 8 common production bugs
+# Lint any n8n workflow JSON for 9 common production bugs
 node scripts/linter.mjs path/to/your-workflow.json
 
-# Swap Set Config endpoint + model to local Ollama and print patched JSON
+# Swap Set Config endpoint + model to local Ollama (or ollama-docker) and print patched JSON
 node scripts/linter.mjs workflows/gmail-invoice-extractor-to-sheets.json --swap ollama > ollama-workflow.json
 ```
 
