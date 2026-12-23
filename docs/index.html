@@ -245,6 +245,135 @@
       gap: 10px;
     }
     footer a { color: var(--accent); text-decoration: none; }
+    .wf-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .wf-tab {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wf-tab.active {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #082f49;
+    }
+    .node-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .node-pill {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .node-arrow { color: var(--muted); font-size: 0.82rem; }
+    .guard-list {
+      margin: 0 0 14px;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .guard-list li { margin-bottom: 4px; }
+    .io-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 780px) { .io-grid { grid-template-columns: 1fr; } }
+    .io-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .io-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .io-box pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.77rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+    .wf-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .calc-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 780px) { .calc-controls { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .calc-controls { grid-template-columns: 1fr; } }
+    .calc-field label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .calc-field input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .calc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .calc-table th, .calc-table td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .calc-table th {
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .calc-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .free-val { color: var(--ok); font-weight: 700; }
+    .save-val { color: var(--accent); font-size: 0.78rem; }
   </style>
 </head>
 <body>
@@ -303,14 +432,69 @@
       </section>
     </div>
 
+    <section class="card" id="packPreviewer" style="margin-top:18px;">
+      <h2>4. Live Architecture &amp; Output Previews (All 5 Workflows in the Pack)</h2>
+      <p class="sub" style="margin-bottom:12px; max-width:none;">
+        Every workflow uses native n8n nodes (zero LangChain packages), a single <code>Set Config</code> node for OpenAI/OpenRouter/Groq/Ollama, capped <code>max_tokens</code> and <code>timeout_ms</code>, and verified dry-run fixtures. Inspect all 5 before downloading:
+      </p>
+      <div class="wf-tabs" id="wfTabs" role="tablist"></div>
+      <div id="wfPreviewBody"></div>
+    </section>
+
+    <section class="card" id="costCalcCard" style="margin-top:18px;">
+      <h2>5. n8n LLM Cost Calculator (OpenAI vs. Groq vs. Local Ollama $0)</h2>
+      <div class="calc-controls">
+        <div class="calc-field">
+          <label for="idxCalcPreset">Workflow Preset</label>
+          <select id="idxCalcPreset">
+            <option value="invoice">01. Invoice Extractor (1,100 in / 220 out)</option>
+            <option value="lead">02. Lead Scorer + Draft (750 in / 320 out)</option>
+            <option value="support">03. Support Triage (1,600 in / 380 out)</option>
+            <option value="content">04. 1-to-4 Content Repurposer (2,400 in / 950 out)</option>
+            <option value="briefing">05. Daily 8 AM Briefing (2,200 in / 650 out)</option>
+            <option value="custom">Custom Token Counts</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label for="idxCalcRuns">Runs / Month</label>
+          <input type="number" id="idxCalcRuns" min="1" max="1000000" step="100" value="1000" />
+        </div>
+        <div class="calc-field">
+          <label for="idxCalcIn">Avg Input Tokens</label>
+          <input type="number" id="idxCalcIn" min="10" max="200000" step="50" value="1100" />
+        </div>
+        <div class="calc-field">
+          <label for="idxCalcOut">Avg Output Tokens</label>
+          <input type="number" id="idxCalcOut" min="10" max="32000" step="20" value="220" />
+        </div>
+      </div>
+      <table class="calc-table">
+        <thead>
+          <tr>
+            <th>Provider &amp; Model</th>
+            <th class="num">Monthly Cost</th>
+            <th class="num">Annual Cost</th>
+            <th class="num">vs. GPT-4o</th>
+            <th class="num">Action</th>
+          </tr>
+        </thead>
+        <tbody id="idxCalcRows"></tbody>
+      </table>
+      <div class="wf-meta-bar">
+        <span id="idxCalcNote">Estimated from published per-1M-token API rates; Local Ollama incurs $0 token fees.</span>
+        <a class="btn-link" href="cost-calculator.html">Open Full Standalone Cost Calculator</a>
+      </div>
+    </section>
+
     <section class="card" style="margin-top:18px;">
-      <h2>4. Use Inside Claude Code, Cursor, Codex, or Claude Desktop (MCP Server &amp; Agent Skill)</h2>
+      <h2>6. Use Inside Claude Code, Cursor, Codex, or Claude Desktop (MCP Server, Agent Skill &amp; Guides)</h2>
       <p class="sub" style="margin-bottom:10px; max-width:none;">
         Zero npm dependencies (Node.js 20+). Connect <code>scripts/mcp-server.mjs</code> as a local stdio MCP server (<code>lint_n8n_workflow</code>, <code>swap_n8n_llm_provider</code>, <code>get_invoice_extractor_template</code>) or copy <code>skills/n8n-workflow-audit/SKILL.md</code> into your agent skills folder.
       </p>
       <div class="toolbar" style="margin-bottom:0;">
         <a class="btn-link" href="https://github.com/talyami/n8n-invoice-extractor#use-as-an-mcp-server-claude-desktop-cursor-windsurf-claude-code" target="_blank" rel="noopener">MCP Server Config</a>
         <a class="btn-link" href="https://github.com/talyami/n8n-invoice-extractor/tree/main/skills/n8n-workflow-audit" target="_blank" rel="noopener">Agent Skill (SKILL.md)</a>
+        <a class="btn-link" href="cost-calculator.html">n8n LLM Cost Calculator</a>
         <a class="btn-link" href="guides/n8n-ollama-docker-groq-openai.html">Guide: OpenAI / Groq / Docker Ollama</a>
         <a class="btn-link" href="guides/4-bugs-gmail-invoice-n8n.html">Guide: 4 Silent n8n Invoice Bugs</a>
       </div>
@@ -835,6 +1019,271 @@
     updateProviderNote();
     jsonInput.value = JSON.stringify(BUGGY_SAMPLE, null, 2);
     runAudit();
+
+    // --- Interactive 5-Workflow Pack Previewer ---
+    const PACK_WORKFLOWS = [
+      {
+        id: 'invoice',
+        tab: '01. Invoice Extractor (Free)',
+        title: '01 - Gmail Invoice & Receipt Extractor (v1.1)',
+        free: true,
+        nodes: ['Gmail Trigger (v1.1)', 'Set Config (v3.4)', 'AI Extract Invoice JSON (httpRequest v4.2)', 'Parse & Normalize (code v2)', 'Upsert to Sheets (v4.5)'],
+        guardrails: [
+          'Uses Google Sheets appendOrUpdate matched on email_id so trigger retries never create duplicate expenses.',
+          'Runs deterministic subtotal + tax = total arithmetic check and logs math_mismatch + math_diff columns.',
+          'Strips markdown JSON fences and handles multi-item trigger batches via .all() indexing.'
+        ],
+        schema: '17-col CSV: logged_at, email_id, sender, subject, vendor, invoice_number, invoice_date, due_date, currency, subtotal, tax, total, math_mismatch, math_diff, category, summary, usage_tokens',
+        sampleInput: {
+          id: 'msg_dryrun_001',
+          subject: 'Invoice #INV-2026-4418 from Cloudflare Inc.',
+          from: { text: 'billing@cloudflare.com' },
+          text: 'Subtotal: $20.00 | Tax: $0.00 | Total Due: $20.00 | Due: 2026-12-16'
+        },
+        sampleOutput: {
+          email_id: 'msg_dryrun_001',
+          vendor: 'Cloudflare Inc.',
+          invoice_number: 'INV-2026-4418',
+          currency: 'USD',
+          subtotal: 20,
+          tax: 0,
+          total: 20,
+          math_mismatch: false,
+          math_diff: 0,
+          category: 'Infrastructure',
+          usage_tokens: 198
+        }
+      },
+      {
+        id: 'lead',
+        tab: '02. Lead Scorer + Drafts',
+        title: '02 - AI Lead Scorer & Outreach Drafter (v1.1)',
+        free: false,
+        nodes: ['Webhook New Lead (v2)', 'Set ICP & Config (v3.4)', 'AI Score & Draft (httpRequest v4.2)', 'Parse Score & Draft (code v2)', 'Log Lead to Sheets (v4.5)', 'If Hot >=70 (v2.2)', 'Create Gmail Draft (v2.1)'],
+        guardrails: [
+          'Logs every inbound lead into an 11-column Google Sheet with numeric score (0-100), tier, and written rationale.',
+          'Only creates a personalized Gmail Draft when score >= 70 (Hot tier); never auto-sends cold emails without human review.',
+          'Ships with sample_hot_lead_webhook.json dry-run payload so you can test before wiring forms or Typeform.'
+        ],
+        schema: '11-col CSV: created_at, name, email, company, website, score, tier, rationale, email_subject, email_body, usage_tokens',
+        sampleInput: {
+          name: 'Maya Patel',
+          email: 'maya@northstarops.example',
+          company: 'Northstar Ops Agency',
+          website: 'https://northstarops.example',
+          notes: '28-person B2B ops agency looking to automate client invoice logging and inbound triage in n8n.'
+        },
+        sampleOutput: {
+          score: 88,
+          tier: 'Hot',
+          rationale: 'Matches B2B agency ICP (28 staff) with explicit n8n invoice & triage automation intent.',
+          action_taken: 'Row appended to Leads sheet + Gmail Draft created for Maya Patel',
+          email_subject: 'Automating Northstar Ops invoice logging + inbox triage'
+        }
+      },
+      {
+        id: 'support',
+        tab: '03. Support Inbox Triage',
+        title: '03 - AI Support Inbox Triage & Reply Drafter (v1.1)',
+        free: false,
+        nodes: ['Gmail Trigger Support (v1.1)', 'Set KB & Config (v3.4)', 'AI Triage & Draft (httpRequest v4.2)', 'Format Triage Output (code v2)', 'Skip Spam (if v2.2)', 'Save Reply Draft in Thread (v2.1)'],
+        guardrails: [
+          'Grounds every reply strictly in your pasted Knowledge Base text inside Set KB & Config.',
+          'When a question is not covered by your KB, sets needs_human_kb_check: true and prepends [CHECK KB BEFORE SENDING] to the Gmail draft.',
+          'Filters out spam before creating thread drafts; includes sample_support_ticket.json dry-run fixture.'
+        ],
+        schema: 'Output: Threaded Gmail reply draft + category, priority, needs_human_kb_check guard flag',
+        sampleInput: {
+          threadId: 'thread_dryrun_003',
+          subject: 'Do you offer annual enterprise SSO invoices?',
+          from: 'alex@customer.example',
+          text: 'Hi, we want to put 15 seats on annual billing with SAML SSO. Is that included?'
+        },
+        sampleOutput: {
+          category: 'Sales',
+          priority: 'High',
+          is_spam: false,
+          needs_human_kb_check: true,
+          draft_banner: '[CHECK KB BEFORE SENDING] SAML SSO & annual enterprise billing not listed in current KB.',
+          saved_in_thread: 'thread_dryrun_003'
+        }
+      },
+      {
+        id: 'content',
+        tab: '04. 1-to-4 Content Repurposer',
+        title: '04 - 1-to-4 AI Content Repurposing Engine (v1.1)',
+        free: false,
+        nodes: ['Webhook Source Content (v2)', 'Set Brand Voice & Config (v3.4)', 'AI Repurpose 4 Formats (httpRequest v4.2)', 'Format Calendar Row (code v2)', 'Save to Content Calendar (v4.5)'],
+        guardrails: [
+          'Turns one article, transcript, or URL summary into 4 channel formats in a single structured LLM call.',
+          'Extracts a dedicated claims_to_verify column listing any numbers, benchmarks, or citations to double-check before posting.',
+          'Appends cleanly to a 10-column Google Sheets Content Calendar with status set to Draft.'
+        ],
+        schema: '10-col CSV: created_at, source_title, source_url, status, claims_to_verify, linkedin_post, x_thread, newsletter_blurb, short_video_script, usage_tokens',
+        sampleInput: {
+          source_title: '4 Bugs That Break n8n Gmail Invoice Workflows',
+          source_url: 'https://talyami.github.io/n8n-invoice-extractor/',
+          source_text: 'Set v3.4 includeOtherFields drops fields; append duplicates retries; .item breaks batch Code nodes...'
+        },
+        sampleOutput: {
+          status: 'Draft',
+          claims_to_verify: 'Verify n8n Set v3.4 default includeOtherFields behavior and Google OAuth 7-day Testing expiry.',
+          linkedin_post: '4 silent bugs break most Gmail-to-Sheets n8n invoice templates...',
+          x_thread: '1/ Most n8n invoice templates pass 1 test email and break on live traffic...',
+          newsletter_blurb: 'Short weekly tip + code snippet for n8n builders.',
+          short_video_script: '30-sec breakdown of the 4 fixes.'
+        }
+      },
+      {
+        id: 'briefing',
+        tab: '05. Daily 8 AM Briefing',
+        title: '05 - Daily Competitor & Industry Briefing (v1.1)',
+        free: false,
+        nodes: ['Daily 8AM Trigger (v1.2)', 'Read RSS Feed (v1.1)', 'Bundle Top 8 Items (code v2)', 'AI Generate Briefing (httpRequest v4.2)', 'Send Briefing Email (v2.1)'],
+        guardrails: [
+          'Caps feed items to the top 8 entries inside the Code node so RSS surges cannot exceed context windows or spike API bills.',
+          'Uses temperature 0.2 and explicit max_tokens + timeout_ms caps in Set Config.',
+          'Delivers a concise HTML/text executive summary to your inbox at 8:00 AM every day via Gmail.'
+        ],
+        schema: 'Output: Daily 8:00 AM Gmail digest summarizing up to 8 RSS items with links & key takeaways',
+        sampleInput: {
+          schedule: '0 8 * * *',
+          rss_items_bundled: 8,
+          feed_example: 'https://hnrss.org/newest?q=n8n+OR+ollama'
+        },
+        sampleOutput: {
+          email_subject: 'Daily Industry & Competitor Briefing (Top 8 Signals)',
+          sections: ['Top 3 Actionable Updates', 'Competitor / Tool Releases', 'Links to Read (8 capped)'],
+          max_tokens_cap: 1000,
+          delivered_via: 'Gmail (v2.1)'
+        }
+      }
+    ];
+
+    const wfTabsEl = document.getElementById('wfTabs');
+    const wfBodyEl = document.getElementById('wfPreviewBody');
+    let activeWfId = 'invoice';
+
+    function renderWorkflowPreview() {
+      wfTabsEl.innerHTML = PACK_WORKFLOWS.map((w) =>
+        '<button type="button" class="wf-tab ' + (w.id === activeWfId ? 'active' : '') + '" data-wf="' + esc(w.id) + '">' + esc(w.tab) + '</button>'
+      ).join('');
+
+      const wf = PACK_WORKFLOWS.find((w) => w.id === activeWfId) || PACK_WORKFLOWS[0];
+      const chainHtml = wf.nodes.map((n) => '<span class="node-pill">' + esc(n) + '</span>').join('<span class="node-arrow">&rarr;</span>');
+      const guardsHtml = wf.guardrails.map((g) => '<li>' + esc(g) + '</li>').join('');
+      const actionHtml = wf.free
+        ? '<button type="button" id="btnPreviewLoadClean">Load Into Linter Above</button> <a class="btn-link" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Free ZIP ($0)</a>'
+        : '<a class="btn-link primary" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/LAUNCH10" target="_blank" rel="noopener">Unlock All 5 Workflows ($19 with LAUNCH10)</a>';
+
+      wfBodyEl.innerHTML =
+        '<div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">' + esc(wf.title) + '</div>' +
+        '<div class="node-chain">' + chainHtml + '</div>' +
+        '<ul class="guard-list">' + guardsHtml + '</ul>' +
+        '<div class="io-grid">' +
+          '<div class="io-box"><div class="io-label">Sample Input (Dry-Run Fixture)</div><pre>' + esc(JSON.stringify(wf.sampleInput, null, 2)) + '</pre></div>' +
+          '<div class="io-box"><div class="io-label">Expected Structured Output</div><pre>' + esc(JSON.stringify(wf.sampleOutput, null, 2)) + '</pre></div>' +
+        '</div>' +
+        '<div class="wf-meta-bar">' +
+          '<span>' + esc(wf.schema) + '</span>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' + actionHtml + '</div>' +
+        '</div>';
+
+      wfTabsEl.querySelectorAll('[data-wf]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeWfId = btn.getAttribute('data-wf');
+          renderWorkflowPreview();
+        });
+      });
+
+      const loadBtn = document.getElementById('btnPreviewLoadClean');
+      if (loadBtn) {
+        loadBtn.addEventListener('click', () => {
+          jsonInput.value = JSON.stringify(CLEAN_SAMPLE, null, 2);
+          runAudit();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+    }
+
+    // --- Embedded n8n LLM Cost Calculator ---
+    const CALC_PRESETS = {
+      invoice: { runs: 1000, inTok: 1100, outTok: 220 },
+      lead: { runs: 1500, inTok: 750, outTok: 320 },
+      support: { runs: 2000, inTok: 1600, outTok: 380 },
+      content: { runs: 250, inTok: 2400, outTok: 950 },
+      briefing: { runs: 30, inTok: 2200, outTok: 650 },
+    };
+
+    const CALC_MODELS = [
+      { id: 'ollama-docker', swapKey: 'ollama-docker', name: 'Local Ollama (Docker / Native)', inRate: 0, outRate: 0, free: true },
+      { id: 'openai-mini', swapKey: 'openai', name: 'OpenAI gpt-4o-mini / OpenRouter', inRate: 0.15, outRate: 0.60 },
+      { id: 'gpt41mini', swapKey: 'openai', modelOverride: 'gpt-4.1-mini', name: 'OpenAI gpt-4.1-mini', inRate: 0.40, outRate: 1.60 },
+      { id: 'groq', swapKey: 'groq', name: 'Groq llama-3.3-70b-versatile', inRate: 0.59, outRate: 0.79 },
+      { id: 'haiku', swapKey: 'openrouter', modelOverride: 'anthropic/claude-3.5-haiku', name: 'OpenRouter claude-3.5-haiku', inRate: 0.80, outRate: 4.00 },
+      { id: 'gpt4o', swapKey: 'openai', modelOverride: 'gpt-4o', name: 'OpenAI gpt-4o (baseline)', inRate: 2.50, outRate: 10.00 },
+    ];
+
+    function calcMonthlyUsd(runs, inTok, outTok, inRate, outRate) {
+      return (runs * inTok * inRate + runs * outTok * outRate) / 1000000;
+    }
+
+    function fmtCost(v) {
+      if (v === 0) return '$0.00';
+      if (v < 0.01) return '<$0.01';
+      return '$' + v.toFixed(2);
+    }
+
+    function renderEmbeddedCalc() {
+      const runs = Math.max(1, Number(document.getElementById('idxCalcRuns').value) || 0);
+      const inTok = Math.max(1, Number(document.getElementById('idxCalcIn').value) || 0);
+      const outTok = Math.max(1, Number(document.getElementById('idxCalcOut').value) || 0);
+      const base = calcMonthlyUsd(runs, inTok, outTok, 2.50, 10.00);
+
+      document.getElementById('idxCalcRows').innerHTML = CALC_MODELS.map((m) => {
+        const mo = calcMonthlyUsd(runs, inTok, outTok, m.inRate, m.outRate);
+        const pct = base > 0 ? Math.round(((base - mo) / base) * 100) : 0;
+        const diff = m.id === 'gpt4o'
+          ? '<span style="color:var(--muted)">baseline</span>'
+          : '<span class="save-val">-' + pct + '%</span>';
+        return '<tr>' +
+          '<td>' + esc(m.name) + '</td>' +
+          '<td class="num ' + (m.free ? 'free-val' : '') + '">' + fmtCost(mo) + '</td>' +
+          '<td class="num">' + fmtCost(mo * 12) + '</td>' +
+          '<td class="num">' + diff + '</td>' +
+          '<td class="num"><button type="button" style="padding:4px 8px; font-size:0.76rem;" data-apply-swap="' + esc(m.swapKey) + '" data-apply-model="' + esc(m.modelOverride || '') + '">Use in Swapper</button></td>' +
+        '</tr>';
+      }).join('');
+
+      document.querySelectorAll('[data-apply-swap]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          providerSelect.value = btn.getAttribute('data-apply-swap');
+          modelInput.value = btn.getAttribute('data-apply-model') || '';
+          updateProviderNote();
+          document.getElementById('btnSwap').click();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    document.getElementById('idxCalcPreset').addEventListener('change', (e) => {
+      const p = CALC_PRESETS[e.target.value];
+      if (!p) return;
+      document.getElementById('idxCalcRuns').value = p.runs;
+      document.getElementById('idxCalcIn').value = p.inTok;
+      document.getElementById('idxCalcOut').value = p.outTok;
+      renderEmbeddedCalc();
+    });
+
+    for (const id of ['idxCalcRuns', 'idxCalcIn', 'idxCalcOut']) {
+      document.getElementById(id).addEventListener('input', () => {
+        document.getElementById('idxCalcPreset').value = 'custom';
+        renderEmbeddedCalc();
+      });
+    }
+
+    renderWorkflowPreview();
+    renderEmbeddedCalc();
   </script>
 </body>
 </html>

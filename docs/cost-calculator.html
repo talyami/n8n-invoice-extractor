@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>n8n LLM Cost Calculator — OpenAI vs. Groq vs. Local Ollama ($0)</title>
+  <meta name="description" content="Estimate monthly n8n AI workflow token spend across OpenAI gpt-4o-mini, gpt-4.1-mini, gpt-4o, Groq Llama 3.3 70B, OpenRouter, and Local Ollama ($0). Includes copy-ready Set Config values." />
+  <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/cost-calculator.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="n8n LLM Cost Calculator — OpenAI vs. Groq vs. Local Ollama" />
+  <meta property="og:description" content="Compare monthly n8n AI workflow costs across OpenAI, Groq, OpenRouter, and Local Ollama ($0) by workflow type and monthly run volume." />
+  <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/cost-calculator.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "n8n LLM Cost Calculator",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "url": "https://talyami.github.io/n8n-invoice-extractor/cost-calculator.html",
+    "description": "Client-side monthly token cost estimator for n8n AI workflows comparing Local Ollama, OpenAI, Groq, and OpenRouter."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0ea5e9;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 64px; }
+    nav { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; font-size: 0.88rem; }
+    nav a { color: var(--accent); text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    h1 { margin: 0 0 8px; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .sub { margin: 0 0 22px; color: var(--muted); max-width: 740px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 760px) { .controls { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .controls { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .free-tag { color: var(--ok); font-weight: 700; }
+    .save-tag { color: var(--accent); font-size: 0.8rem; }
+    pre {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      margin: 10px 0 0;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--accent-2); border-color: var(--accent-2); color: #082f49; }
+    .btn:hover { border-color: var(--accent); }
+    .note { color: var(--muted); font-size: 0.8rem; margin-top: 10px; }
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a href="./">&larr; Workflow Linter &amp; 5-Workflow Previews</a>
+      <a href="guides/n8n-ollama-docker-groq-openai.html">Guide: OpenAI / Groq / Docker Ollama</a>
+      <a href="guides/4-bugs-gmail-invoice-n8n.html">Guide: 4 Silent n8n Invoice Bugs</a>
+    </nav>
+
+    <h1>n8n LLM Cost Calculator (OpenAI vs. Groq vs. Local Ollama)</h1>
+    <p class="sub">Pick a workflow preset or enter your own monthly run volume and token averages to compare API spend against running local Ollama at $0 per token.</p>
+
+    <section class="card">
+      <h2>1. Workflow Volume &amp; Token Assumptions</h2>
+      <div class="controls">
+        <div>
+          <label for="calcPreset">Workflow Preset</label>
+          <select id="calcPreset">
+            <option value="invoice">01. Gmail Invoice Extractor (1,100 in / 220 out)</option>
+            <option value="lead">02. AI Lead Scorer + Draft (750 in / 320 out)</option>
+            <option value="support">03. Support Inbox Triage (1,600 in / 380 out)</option>
+            <option value="content">04. 1-to-4 Content Repurposer (2,400 in / 950 out)</option>
+            <option value="briefing">05. Daily 8 AM RSS Briefing (2,200 in / 650 out)</option>
+            <option value="custom">Custom Token Counts</option>
+          </select>
+        </div>
+        <div>
+          <label for="calcRuns">Runs / Month</label>
+          <input type="number" id="calcRuns" min="1" max="1000000" step="100" value="1000" />
+        </div>
+        <div>
+          <label for="calcIn">Avg Input Tokens / Run</label>
+          <input type="number" id="calcIn" min="10" max="200000" step="50" value="1100" />
+        </div>
+        <div>
+          <label for="calcOut">Avg Output Tokens / Run</label>
+          <input type="number" id="calcOut" min="10" max="32000" step="20" value="220" />
+        </div>
+      </div>
+      <div class="note" id="tokenTotals"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Estimated Monthly Spend by Provider</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Provider &amp; Model</th>
+            <th class="num">Rates ($ / 1M in / out)</th>
+            <th class="num">Est. Monthly Cost</th>
+            <th class="num">Annual Cost</th>
+            <th class="num">vs. GPT-4o</th>
+          </tr>
+        </thead>
+        <tbody id="costRows"></tbody>
+      </table>
+      <div class="note">Reference per-million-token API rates for quick comparison; verify current vendor pricing before high-volume production runs. Local Ollama has $0 token fees (uses your local hardware/electricity).</div>
+    </section>
+
+    <section class="card">
+      <h2>3. Ready-to-Paste n8n <code>Set Config</code> Values</h2>
+      <p style="margin:0 0 8px; color:var(--muted); font-size:0.86rem;">Every workflow in the pack uses a single <code>Set Config</code> node + native <code>httpRequest v4.2</code>, so moving from OpenAI to Groq or Docker Ollama takes changing two strings.</p>
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn" data-cfg="ollama-docker">Docker Ollama ($0)</button>
+        <button type="button" class="btn" data-cfg="openai">OpenAI gpt-4o-mini</button>
+        <button type="button" class="btn" data-cfg="groq">Groq Llama 3.3 70B</button>
+        <button type="button" class="btn" data-cfg="openrouter">OpenRouter</button>
+      </div>
+      <pre><code id="cfgSnippet"></code></pre>
+      <div class="btn-row">
+        <a class="btn primary" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/LAUNCH10" target="_blank" rel="noopener">Get All 5 Workflows ($19 with LAUNCH10)</a>
+        <a class="btn" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Free Invoice Extractor ZIP ($0)</a>
+        <a class="btn" href="./">Open Linter &amp; 5-Workflow Previews</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>Open source (MIT) &middot; SideHustle Kits</span>
+      <span><a href="https://github.com/talyami/n8n-invoice-extractor" target="_blank" rel="noopener">GitHub Repo &amp; CLI</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const PRESETS = {
+      invoice: { runs: 1000, inTok: 1100, outTok: 220, maxTokens: 600 },
+      lead: { runs: 1500, inTok: 750, outTok: 320, maxTokens: 700 },
+      support: { runs: 2000, inTok: 1600, outTok: 380, maxTokens: 750 },
+      content: { runs: 250, inTok: 2400, outTok: 950, maxTokens: 1600 },
+      briefing: { runs: 30, inTok: 2200, outTok: 650, maxTokens: 1200 },
+    };
+
+    const MODELS = [
+      { id: 'ollama', name: 'Local Ollama (qwen2.5:7b / llama3.1:8b)', inRate: 0, outRate: 0, free: true },
+      { id: 'gpt4omini', name: 'OpenAI gpt-4o-mini / OpenRouter', inRate: 0.15, outRate: 0.60 },
+      { id: 'gpt41mini', name: 'OpenAI gpt-4.1-mini', inRate: 0.40, outRate: 1.60 },
+      { id: 'groq', name: 'Groq llama-3.3-70b-versatile', inRate: 0.59, outRate: 0.79 },
+      { id: 'haiku', name: 'OpenRouter anthropic/claude-3.5-haiku', inRate: 0.80, outRate: 4.00 },
+      { id: 'gpt4o', name: 'OpenAI gpt-4o (baseline)', inRate: 2.50, outRate: 10.00 },
+    ];
+
+    const CFG_TEMPLATES = {
+      'ollama-docker': { llm_endpoint: 'http://host.docker.internal:11434/v1/chat/completions', llm_model: 'qwen2.5:7b', timeout_ms: 45000 },
+      openai: { llm_endpoint: 'https://api.openai.com/v1/chat/completions', llm_model: 'gpt-4o-mini', timeout_ms: 30000 },
+      groq: { llm_endpoint: 'https://api.groq.com/openai/v1/chat/completions', llm_model: 'llama-3.3-70b-versatile', timeout_ms: 30000 },
+      openrouter: { llm_endpoint: 'https://openrouter.ai/api/v1/chat/completions', llm_model: 'openai/gpt-4o-mini', timeout_ms: 30000 },
+    };
+
+    let activeCfg = 'ollama-docker';
+
+    function calcMonthlyCost(runs, inTok, outTok, inRate, outRate) {
+      return (runs * inTok * inRate + runs * outTok * outRate) / 1000000;
+    }
+
+    function fmtUsd(val) {
+      if (val === 0) return '$0.00';
+      if (val < 0.01) return '<$0.01';
+      return '$' + val.toFixed(2);
+    }
+
+    function renderCalc() {
+      const runs = Math.max(1, Number(document.getElementById('calcRuns').value) || 0);
+      const inTok = Math.max(1, Number(document.getElementById('calcIn').value) || 0);
+      const outTok = Math.max(1, Number(document.getElementById('calcOut').value) || 0);
+
+      const totalInM = (runs * inTok) / 1000000;
+      const totalOutM = (runs * outTok) / 1000000;
+      document.getElementById('tokenTotals').textContent =
+        'Monthly volume: ' + runs.toLocaleString() + ' runs (' + totalInM.toFixed(2) + 'M input tokens, ' + totalOutM.toFixed(2) + 'M output tokens).';
+
+      const baseline = calcMonthlyCost(runs, inTok, outTok, 2.50, 10.00);
+      const rowsHtml = MODELS.map((m) => {
+        const mo = calcMonthlyCost(runs, inTok, outTok, m.inRate, m.outRate);
+        const yr = mo * 12;
+        const pct = baseline > 0 ? Math.round(((baseline - mo) / baseline) * 100) : 0;
+        const diffCell = m.id === 'gpt4o'
+          ? '<span style="color:var(--muted)">baseline</span>'
+          : '<span class="save-tag">-' + pct + '% (' + fmtUsd(baseline - mo) + '/mo saved)</span>';
+        return '<tr>' +
+          '<td>' + m.name + '</td>' +
+          '<td class="num">' + (m.free ? '$0 / $0' : '$' + m.inRate.toFixed(2) + ' / $' + m.outRate.toFixed(2)) + '</td>' +
+          '<td class="num ' + (m.free ? 'free-tag' : '') + '">' + fmtUsd(mo) + '</td>' +
+          '<td class="num">' + fmtUsd(yr) + '</td>' +
+          '<td class="num">' + diffCell + '</td>' +
+        '</tr>';
+      }).join('');
+      document.getElementById('costRows').innerHTML = rowsHtml;
+
+      const maxTokens = Math.max(300, Math.min(4096, Math.ceil((outTok * 1.5) / 50) * 50));
+      const snippet = Object.assign({}, CFG_TEMPLATES[activeCfg], { max_tokens: maxTokens });
+      document.getElementById('cfgSnippet').textContent = JSON.stringify(snippet, null, 2);
+    }
+
+    document.getElementById('calcPreset').addEventListener('change', (e) => {
+      const p = PRESETS[e.target.value];
+      if (!p) return;
+      document.getElementById('calcRuns').value = p.runs;
+      document.getElementById('calcIn').value = p.inTok;
+      document.getElementById('calcOut').value = p.outTok;
+      renderCalc();
+    });
+
+    for (const id of ['calcRuns', 'calcIn', 'calcOut']) {
+      document.getElementById(id).addEventListener('input', () => {
+        document.getElementById('calcPreset').value = 'custom';
+        renderCalc();
+      });
+    }
+
+    document.querySelectorAll('[data-cfg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCfg = btn.getAttribute('data-cfg');
+        renderCalc();
+      });
+    });
+
+    renderCalc();
+  </script>
+</body>
+</html>

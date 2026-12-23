@@ -6,7 +6,9 @@ A native-node n8n workflow that reads invoice and receipt emails from Gmail, ext
 
 Includes a zero-dependency **CLI & browser static linter (9 production rules)**, a **1-click LLM provider swapper** (OpenAI, OpenRouter, Groq, native Ollama, Docker Ollama), a local **stdio MCP server**, and an **Agent Skill (`SKILL.md`)** for Claude Code, Codex, Cursor, and Gemini CLI.
 
-**Free browser tool (runs locally in your browser, no login):** [n8n AI Workflow Linter & LLM Provider Swapper](https://talyami.github.io/n8n-invoice-extractor/)
+**Free browser tools (run locally in your browser, no login):**
+- [n8n AI Workflow Linter, Provider Swapper & 5-Workflow Previews](https://talyami.github.io/n8n-invoice-extractor/)
+- [n8n LLM Cost Calculator (OpenAI vs. Groq vs. Local Ollama)](https://talyami.github.io/n8n-invoice-extractor/cost-calculator.html)
 
 **Technical guides (GitHub Pages):**
 - [Switching n8n AI Workflows Between OpenAI, Groq, and Local/Docker Ollama](https://talyami.github.io/n8n-invoice-extractor/guides/n8n-ollama-docker-groq-openai.html)

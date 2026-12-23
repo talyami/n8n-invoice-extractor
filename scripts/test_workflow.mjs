@@ -113,4 +113,38 @@ assert.ok(sitemapXml.includes('guides/n8n-ollama-docker-groq-openai.html') && si
 assert.ok(robotsTxt.includes('https://talyami.github.io/n8n-invoice-extractor/sitemap.xml'));
 console.log('PASS 6: GitHub Pages technical guides, sitemap.xml, robots.txt, and index links verified.');
 
-console.log('\nAll 6 test suites passed.');
+// 7. v1.3.0 5-Workflow Previewer, Cost Calculator page, inline JS compilation, and exact math
+const calcHtml = fs.readFileSync(path.join(ROOT, 'docs/cost-calculator.html'), 'utf8');
+assert.ok(sitemapXml.includes('cost-calculator.html'));
+assert.ok(indexHtml.includes('id="packPreviewer"') && indexHtml.includes('id="costCalcCard"'));
+for (const wfTitle of [
+  '01 - Gmail Invoice & Receipt Extractor (v1.1)',
+  '02 - AI Lead Scorer & Outreach Drafter (v1.1)',
+  '03 - AI Support Inbox Triage & Reply Drafter (v1.1)',
+  '04 - 1-to-4 AI Content Repurposing Engine (v1.1)',
+  '05 - Daily Competitor & Industry Briefing (v1.1)',
+]) {
+  assert.ok(indexHtml.includes(wfTitle), `Missing workflow preview: ${wfTitle}`);
+}
+
+// Verify inline JS compiles cleanly in both docs/index.html and docs/cost-calculator.html
+for (const [label, html] of [['docs/index.html', indexHtml], ['docs/cost-calculator.html', calcHtml]]) {
+  const matches = [...html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi)];
+  const jsBlocks = matches.filter((m) => !/application\/ld\+json/i.test(m[0]));
+  assert.ok(jsBlocks.length > 0, `No JS script block found in ${label}`);
+  for (const m of jsBlocks) {
+    new vm.Script(m[1], { filename: label });
+  }
+}
+
+// Verify cost formula math on 1,000 invoice runs (1,100 in / 220 out): gpt-4o-mini = $0.297/mo, Ollama = $0
+const calcMatch = calcHtml.match(/function calcMonthlyCost[\s\S]*?\n\s*\}/);
+assert.ok(calcMatch, 'calcMonthlyCost function not found');
+const sandbox = {};
+vm.runInNewContext(calcMatch[0] + '; this.fn = calcMonthlyCost;', sandbox);
+assert.equal(sandbox.fn(1000, 1100, 220, 0, 0), 0);
+assert.ok(Math.abs(sandbox.fn(1000, 1100, 220, 0.15, 0.60) - 0.297) < 1e-9);
+assert.ok(Math.abs(sandbox.fn(1000, 1100, 220, 2.50, 10.00) - 4.95) < 1e-9);
+console.log('PASS 7: v1.3.0 5-workflow previewer, cost calculator, script compilation, and USD math verified.');
+
+console.log('\nAll 7 test suites passed.');
