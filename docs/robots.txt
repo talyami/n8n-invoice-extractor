@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://talyami.github.io/n8n-invoice-extractor/sitemap.xml

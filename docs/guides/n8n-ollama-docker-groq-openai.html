@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Switch n8n AI Workflows Between OpenAI, Groq, and Local Ollama Without Rewiring</title>
+  <meta name="description" content="Move n8n AI workflows across OpenAI, OpenRouter, Groq, native Ollama, and Docker Ollama using one Set Config node and native httpRequest v4.2. Includes Docker host.docker.internal fixes, JSON fence stripping, and timeout caps." />
+  <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/guides/n8n-ollama-docker-groq-openai.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Switch n8n AI Workflows Between OpenAI, Groq, and Local Ollama Without Rewiring" />
+  <meta property="og:description" content="Practical fixes for host.docker.internal, markdown code fences around JSON, HTTP timeout caps, and subtotal + tax = total checks in n8n." />
+  <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/guides/n8n-ollama-docker-groq-openai.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Switching n8n AI Workflows Between OpenAI, Groq, and Local Ollama Without Rewiring Nodes",
+    "description": "Concrete fixes for host.docker.internal in Docker, JSON code fences, max_tokens/timeout caps, and arithmetic checks across OpenAI, OpenRouter, Groq, and Ollama in n8n.",
+    "url": "https://talyami.github.io/n8n-invoice-extractor/guides/n8n-ollama-docker-groq-openai.html",
+    "author": { "@type": "Organization", "name": "SideHustle Kits" },
+    "datePublished": "2026-12-23"
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0ea5e9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+    nav {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      font-size: 0.88rem;
+    }
+    nav a { color: var(--accent); text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.85rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 1.2rem;
+      color: #f8fafc;
+    }
+    p { margin: 0 0 14px; color: var(--text); }
+    .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 22px; }
+    pre {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    pre code { background: none; padding: 0; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 26px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn {
+      display: inline-block;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .btn.primary {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #082f49;
+    }
+    .btn:hover { border-color: var(--accent); }
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a href="../">&larr; Live n8n Linter &amp; Provider Swapper</a>
+      <a href="./4-bugs-gmail-invoice-n8n.html">4 Silent n8n Invoice Bugs</a>
+      <a href="https://github.com/talyami/n8n-invoice-extractor" target="_blank" rel="noopener">GitHub Repo (MIT)</a>
+    </nav>
+
+    <article>
+      <h1>Switching n8n AI Workflows Between OpenAI, Groq, and Local Ollama Without Rewiring Nodes</h1>
+      <div class="meta">Updated December 23, 2026 &middot; Native n8n v1.x (<code>set v3.4</code>, <code>httpRequest v4.2</code>, <code>code v2</code>)</div>
+
+      <p>Most n8n AI tutorials tie your workflow to one vendor node. When you want to move from OpenAI to Groq for speed, or to local Ollama to stop paying per token, you end up replacing nodes and re-mapping expressions across the whole canvas.</p>
+
+      <p>Using a single <code>Set Config</code> node and a native <code>httpRequest v4.2</code> node targeting <code>/v1/chat/completions</code> lets you switch providers by changing two string fields. Here are the concrete differences that trip people up when moving the same JSON extraction workflow across OpenAI, OpenRouter, Groq, and local Ollama.</p>
+
+      <h2>1. Local Ollama inside Docker rejects <code>localhost:11434</code></h2>
+      <p>If n8n runs in a Docker container and Ollama runs on your host machine, pointing <code>httpRequest</code> at <code>http://localhost:11434/v1/chat/completions</code> fails with <code>ECONNREFUSED 127.0.0.1:11434</code> because <code>localhost</code> resolves inside the n8n container.</p>
+      <p>Use <code>http://host.docker.internal:11434/v1/chat/completions</code> on Docker Desktop (macOS/Windows), or add <code>--add-host=host.docker.internal:host-gateway</code> to your Linux Docker run command (or <code>extra_hosts</code> in <code>docker-compose.yml</code>), and ensure Ollama listens on <code>0.0.0.0:11434</code> (<code>OLLAMA_HOST=0.0.0.0</code>).</p>
+
+      <h2>2. Local models still return markdown fences around JSON</h2>
+      <p>Even with <code>temperature: 0</code> and <code>response_format: { type: "json_object" }</code>, smaller local models (such as <code>qwen2.5:7b</code> or <code>llama3.1:8b</code>) occasionally wrap output in triple backticks. Passing <code>JSON.parse()</code> directly throws on the first backtick.</p>
+      <p>Strip code fences in the downstream Code node before parsing:</p>
+      <pre><code>const raw = item.json.choices?.[0]?.message?.content || '{}';
+const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+let parsed = {};
+try {
+  parsed = JSON.parse(cleaned);
+} catch (err) {
+  parsed = { vendor: 'PARSE_ERROR', summary: raw };
+}</code></pre>
+
+      <h2>3. Cap <code>max_tokens</code> and <code>options.timeout</code> on the HTTP Request node</h2>
+      <p>Hosted APIs return fast, while a cold-loaded local Ollama model on CPU can stall an n8n worker until the runner times out. Putting <code>max_tokens</code> (for example <code>600</code>) and <code>timeout_ms</code> (<code>30000</code>) in <code>Set Config</code>, and binding <code>options.timeout</code> to <code>={{ $('Set Config').item.json.timeout_ms || 30000 }}</code>, prevents runaway generation and hung workers.</p>
+
+      <h2>4. Verify <code>subtotal + tax = total</code> in deterministic JavaScript</h2>
+      <p>Do not trust extracted invoice numbers blindly across model swaps. Smaller models sometimes copy a shipping fee into <code>subtotal</code> while keeping <code>total</code> accurate. Check the arithmetic inside the Code node:</p>
+      <pre><code>const hasNumbers = subtotal > 0 || tax > 0 || total > 0;
+const mathDiff = hasNumbers ? Number((total - (subtotal + tax)).toFixed(2)) : 0;
+const mathMismatch = hasNumbers && Math.abs(mathDiff) > 0.02;</code></pre>
+      <p>Logging <code>math_mismatch</code> and <code>math_diff</code> directly into Google Sheets makes bad extractions visible before month-end reconciliation.</p>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Free browser provider swapper, linter, and working JSON</h2>
+        <p>Test your own workflow JSON locally in your browser (zero uploads, zero login) or download the complete native-node Gmail Invoice Extractor workflow with 17-column CSV template and Pin Data dry-run fixture:</p>
+        <div class="btn-row">
+          <a class="btn primary" href="../">Open Browser Linter &amp; Swapper</a>
+          <a class="btn" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Free Packaged ZIP ($0)</a>
+          <a class="btn" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/LAUNCH10" target="_blank" rel="noopener">Full 5-Workflow Ops Pack ($19 with LAUNCH10)</a>
+        </div>
+        <p style="margin-top:14px; margin-bottom:0; color:var(--muted); font-size:0.88rem;">
+          Need fixed-scope installation on n8n Cloud or Docker ($150 flat for single-workflow install, credential wiring, and test handoff)? Email <a href="mailto:sidehustlerskits@gmail.com" style="color:var(--accent);">sidehustlerskits@gmail.com</a>.
+        </p>
+      </div>
+    </article>
+
+    <footer>
+      <span>Open source (MIT) &middot; SideHustle Kits</span>
+      <span><a href="../">Back to Linter Tool</a> &middot; <a href="./4-bugs-gmail-invoice-n8n.html">Read: 4 Silent n8n Invoice Bugs</a></span>
+    </footer>
+  </div>
+</body>
+</html>

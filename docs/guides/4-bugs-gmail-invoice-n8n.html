@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4 Bugs That Silently Break Gmail-to-Google-Sheets n8n Invoice Workflows</title>
+  <meta name="description" content="Fix 4 silent bugs in n8n Gmail-to-Google-Sheets invoice workflows: Set v3.4 includeOtherFields drops, duplicate Sheets appends, batch Code node .item crashes, and subtotal + tax = total drift." />
+  <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/guides/4-bugs-gmail-invoice-n8n.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="4 Bugs That Silently Break Gmail-to-Google-Sheets n8n Invoice Workflows" />
+  <meta property="og:description" content="Concrete fixes and free MIT workflow JSON for Set v3.4 field drops, email_id Sheets dedupe, batch Code indexing, and invoice math checks." />
+  <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/guides/4-bugs-gmail-invoice-n8n.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "4 Bugs That Silently Break Gmail-to-Google-Sheets n8n Invoice Workflows (and the Free JSON Fix)",
+    "description": "How to fix Set v3.4 includeOtherFields drops, duplicate Google Sheets rows, batch Code node .item pairing errors, and LLM arithmetic drift in n8n.",
+    "url": "https://talyami.github.io/n8n-invoice-extractor/guides/4-bugs-gmail-invoice-n8n.html",
+    "author": { "@type": "Organization", "name": "SideHustle Kits" },
+    "datePublished": "2026-12-23"
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0ea5e9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+    nav {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      font-size: 0.88rem;
+    }
+    nav a { color: var(--accent); text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.85rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 1.2rem;
+      color: #f8fafc;
+    }
+    p, li { color: var(--text); }
+    p { margin: 0 0 14px; }
+    .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 22px; }
+    pre {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    pre code { background: none; padding: 0; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 26px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn {
+      display: inline-block;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .btn.primary {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #082f49;
+    }
+    .btn:hover { border-color: var(--accent); }
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a href="../">&larr; Live n8n Linter &amp; Provider Swapper</a>
+      <a href="./n8n-ollama-docker-groq-openai.html">OpenAI / Groq / Ollama Guide</a>
+      <a href="https://github.com/talyami/n8n-invoice-extractor" target="_blank" rel="noopener">GitHub Repo (MIT)</a>
+    </nav>
+
+    <article>
+      <h1>4 Bugs That Silently Break Gmail-to-Google-Sheets n8n Invoice Workflows</h1>
+      <div class="meta">Updated December 23, 2026 &middot; Native n8n v1.x (<code>gmailTrigger v1.1</code>, <code>set v3.4</code>, <code>httpRequest v4.2</code>, <code>code v2</code>, <code>googleSheets v4.5</code>)</div>
+
+      <p>Most shared n8n invoice templates work once on a single test email and then quietly break on real inbox traffic. Below are four concrete failure modes we caught while hardening a Gmail-to-Google-Sheets invoice extractor, plus the exact fixes verified by automated tests.</p>
+
+      <h2>1. Set v3.4 drops upstream Gmail fields unless you keep them</h2>
+      <p>In <code>n8n-nodes-base.set</code> v3.4, <code>includeOtherFields</code> defaults to <code>false</code>. If you place a <code>Set Config</code> node between <code>Gmail Trigger</code> and <code>HTTP Request</code> to hold your <code>llm_endpoint</code>, <code>llm_model</code>, and <code>spreadsheet_id</code>, then <code>$json.subject</code> and <code>$json.text</code> become <code>undefined</code> in the HTTP Request node.</p>
+      <p>The workflow does not crash. It sends an empty subject and body to your LLM and logs blank rows.</p>
+      <p><strong>Fix:</strong> Set <code>"includeOtherFields": true</code> on <code>Set Config</code>, and reference the trigger node directly in the HTTP Request <code>jsonBody</code>:</p>
+      <pre><code>$('Gmail Trigger (Invoices)').item.json.subject || ''
+$('Gmail Trigger (Invoices)').item.json.from?.text || ''
+($('Gmail Trigger (Invoices)').item.json.text || '').slice(0, 6000)</code></pre>
+
+      <h2>2. Plain Google Sheets <code>append</code> duplicates expenses on retries</h2>
+      <p>Gmail polling triggers can re-deliver the same message after transient network errors or manual re-runs. If your Google Sheets node uses <code>operation: "append"</code>, you get duplicate invoices in your bookkeeping sheet.</p>
+      <p><strong>Fix:</strong> Switch <code>googleSheets v4.5</code> to <code>operation: "appendOrUpdate"</code> with <code>matchingColumns: ["email_id"]</code>. Re-running the same message updates the existing row in place instead of inserting a copy.</p>
+
+      <h2>3. <code>$('Gmail Trigger').item</code> breaks inside <code>$input.all()</code> batch Code nodes</h2>
+      <p>When two or more invoice emails arrive during the same 15-minute poll, a Code node in <code>runOnceForAllItems</code> mode that loops over <code>$input.all()</code> and reads <code>$('Gmail Trigger (Invoices)').item.json</code> hits n8n's item-pairing ambiguity error.</p>
+      <p><strong>Fix:</strong> Fetch the trigger array once and index by position:</p>
+      <pre><code>const items = $input.all();
+const mails = $('Gmail Trigger (Invoices)').all();
+return items.map((item, idx) => {
+  const mail = (mails[idx] || mails[0])?.json || {};
+  // normalize fields using mail.id, mail.subject, mail.from
+});</code></pre>
+
+      <h2>4. LLMs occasionally drift on <code>subtotal + tax = total</code></h2>
+      <p>Even at <code>temperature: 0</code> with <code>response_format: { type: "json_object" }</code>, models sometimes pull a discount or shipping figure into <code>subtotal</code> while keeping the invoice <code>total</code>. If you only log the numbers, those rows look normal until reconciliation.</p>
+      <p><strong>Fix:</strong> Compute the difference in the Code node before writing to Sheets:</p>
+      <pre><code>const hasNumbers = subtotal > 0 || tax > 0 || total > 0;
+const mathDiff = hasNumbers ? Number((total - (subtotal + tax)).toFixed(2)) : 0;
+const mathMismatch = hasNumbers && Math.abs(mathDiff) > 0.02;</code></pre>
+      <p>Write both <code>math_mismatch</code> and <code>math_diff</code> to the sheet so any row with <code>TRUE</code> stands out immediately.</p>
+
+      <h2>Two operational traps worth fixing before going live</h2>
+      <ul>
+        <li><strong>Google OAuth 7-day expiry:</strong> Google Cloud OAuth apps left in <em>Testing</em> mode expire refresh tokens every 7 days. Publish the OAuth consent screen to Production (or plan to reconnect weekly).</li>
+        <li><strong>Unbounded local Ollama runs:</strong> Put <code>max_tokens</code> (e.g. <code>600</code>) and <code>timeout_ms</code> (e.g. <code>30000</code>) in <code>Set Config</code> and pass <code>timeout</code> into <code>httpRequest.options</code> so slow runs cannot hang n8n workers.</li>
+      </ul>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Run the 9-rule linter on your own n8n workflow JSON</h2>
+        <p>Audit any exported n8n workflow locally in your browser or grab the fixed MIT workflow JSON, 17-column CSV template, and dry-run Pin Data fixture:</p>
+        <div class="btn-row">
+          <a class="btn primary" href="../">Open Browser Linter &amp; Swapper</a>
+          <a class="btn" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Free Packaged ZIP ($0)</a>
+          <a class="btn" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/LAUNCH10" target="_blank" rel="noopener">Full 5-Workflow Ops Pack ($19 with LAUNCH10)</a>
+        </div>
+        <p style="margin-top:14px; margin-bottom:0; color:var(--muted); font-size:0.88rem;">
+          Need fixed-scope installation on n8n Cloud or Docker ($150 flat for single-workflow install, credential wiring, and test handoff)? Email <a href="mailto:sidehustlerskits@gmail.com" style="color:var(--accent);">sidehustlerskits@gmail.com</a>.
+        </p>
+      </div>
+    </article>
+
+    <footer>
+      <span>Open source (MIT) &middot; SideHustle Kits</span>
+      <span><a href="../">Back to Linter Tool</a> &middot; <a href="./n8n-ollama-docker-groq-openai.html">Read: Switching OpenAI / Groq / Ollama</a></span>
+    </footer>
+  </div>
+</body>
+</html>

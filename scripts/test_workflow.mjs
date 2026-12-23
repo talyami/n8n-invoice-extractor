@@ -98,4 +98,19 @@ assert.equal(dockerCfg.llm_endpoint, 'http://host.docker.internal:11434/v1/chat/
 assert.equal(dockerCfg.llm_model, 'qwen2.5:7b');
 console.log('PASS 5: Provider swapper rewrites Set Config to local Ollama and Docker Ollama cleanly.');
 
-console.log('\nAll 5 test suites passed.');
+// 6. GitHub Pages SEO guides, sitemap.xml, robots.txt, and index.html links
+const indexHtml = fs.readFileSync(path.join(ROOT, 'docs/index.html'), 'utf8');
+const ollamaGuide = fs.readFileSync(path.join(ROOT, 'docs/guides/n8n-ollama-docker-groq-openai.html'), 'utf8');
+const bugsGuide = fs.readFileSync(path.join(ROOT, 'docs/guides/4-bugs-gmail-invoice-n8n.html'), 'utf8');
+const sitemapXml = fs.readFileSync(path.join(ROOT, 'docs/sitemap.xml'), 'utf8');
+const robotsTxt = fs.readFileSync(path.join(ROOT, 'docs/robots.txt'), 'utf8');
+
+assert.ok(indexHtml.includes('guides/n8n-ollama-docker-groq-openai.html'));
+assert.ok(indexHtml.includes('guides/4-bugs-gmail-invoice-n8n.html'));
+assert.ok(ollamaGuide.includes('host.docker.internal') && ollamaGuide.includes('talyami.gumroad.com/l/ai-ops-n8n-pack/LAUNCH10'));
+assert.ok(bugsGuide.includes('includeOtherFields') && bugsGuide.includes('appendOrUpdate'));
+assert.ok(sitemapXml.includes('guides/n8n-ollama-docker-groq-openai.html') && sitemapXml.includes('guides/4-bugs-gmail-invoice-n8n.html'));
+assert.ok(robotsTxt.includes('https://talyami.github.io/n8n-invoice-extractor/sitemap.xml'));
+console.log('PASS 6: GitHub Pages technical guides, sitemap.xml, robots.txt, and index links verified.');
+
+console.log('\nAll 6 test suites passed.');

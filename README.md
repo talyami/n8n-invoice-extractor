@@ -8,6 +8,10 @@ Includes a zero-dependency **CLI & browser static linter (9 production rules)**,
 
 **Free browser tool (runs locally in your browser, no login):** [n8n AI Workflow Linter & LLM Provider Swapper](https://talyami.github.io/n8n-invoice-extractor/)
 
+**Technical guides (GitHub Pages):**
+- [Switching n8n AI Workflows Between OpenAI, Groq, and Local/Docker Ollama](https://talyami.github.io/n8n-invoice-extractor/guides/n8n-ollama-docker-groq-openai.html)
+- [4 Bugs That Silently Break Gmail-to-Google-Sheets n8n Invoice Workflows](https://talyami.github.io/n8n-invoice-extractor/guides/4-bugs-gmail-invoice-n8n.html)
+
 ## Why this exists
 
 Most shared n8n invoice templates break in real bookkeeping for four concrete reasons:
