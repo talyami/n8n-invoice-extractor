@@ -1,5 +1,7 @@
 # Gmail Invoice Extractor to Google Sheets for n8n (+ Free Workflow Linter, MCP Server & Agent Skill)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-talyami-n8n-invoice-extractor-f58cd4d8/badge.svg)](https://www.tensorblock.co/mcp/servers/github-talyami-n8n-invoice-extractor-f58cd4d8)
+
 [![n8n-invoice-extractor MCP server](https://glama.ai/mcp/servers/talyami/n8n-invoice-extractor/badges/score.svg)](https://glama.ai/mcp/servers/talyami/n8n-invoice-extractor)
 
 A native-node n8n workflow that reads invoice and receipt emails from Gmail, extracts vendor/tax/totals as strict JSON via any OpenAI-compatible `/v1/chat/completions` endpoint (OpenAI, OpenRouter, Groq, or local Ollama), checks `subtotal + tax = total`, and upserts rows into Google Sheets by `email_id`.
