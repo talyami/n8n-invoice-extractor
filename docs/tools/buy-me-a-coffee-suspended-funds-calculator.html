@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buy Me a Coffee 30-Day Suspension Appeal & Balance Deadline Calculator</title>
+  <meta name="description" content="Track your 30-day appeal deadline after a Buy Me a Coffee suspension, check payout evidence readiness, and prevent automatic supporter balance refunds.">
+  <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/tools/buy-me-a-coffee-suspended-funds-calculator.html">
+  <meta property="og:title" content="Buy Me a Coffee 30-Day Suspension Appeal & Balance Deadline Calculator">
+  <meta property="og:description" content="Track your 30-day appeal deadline after a Buy Me a Coffee suspension, check payout evidence readiness, and prevent automatic supporter balance refunds.">
+  <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/tools/buy-me-a-coffee-suspended-funds-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://talyami.github.io/n8n-invoice-extractor/covers/buy-me-a-coffee-recovery-pack.png">
+  <style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0b1220;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #f59e0b;
+  --accent-text: #0f172a;
+  --ok: #10b981;
+  --danger: #f43f5e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+a { color: #38bdf8; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 64px; }
+.topbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 26px;
+}
+.brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.92rem; }
+h1 { font-size: 1.95rem; line-height: 1.22; margin: 0 0 10px; }
+h2 { font-size: 1.28rem; margin: 28px 0 12px; }
+.lede { color: var(--muted); font-size: 1.04rem; margin: 0 0 22px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+input, select {
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel-alt); color: var(--text); font-size: 0.98rem;
+}
+.results {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+  margin-top: 16px;
+}
+.stat {
+  background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+}
+.stat-lbl { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+.cta-box {
+  background: linear-gradient(180deg, #1e293b 0%, #172033 100%);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 22px 0;
+}
+.btn {
+  display: inline-block; background: var(--accent); color: var(--accent-text);
+  font-weight: 700; padding: 11px 18px; border-radius: 8px; border: none;
+  cursor: pointer; font-size: 0.98rem; text-decoration: none;
+}
+.btn:hover { filter: brightness(1.06); text-decoration: none; }
+.btn-sec {
+  background: transparent; color: var(--text); border: 1px solid var(--border); margin-left: 8px;
+}
+ul.clean { padding-left: 20px; margin: 10px 0; }
+ul.clean li { margin-bottom: 7px; }
+.faq-item { border-top: 1px solid var(--border); padding: 14px 0; }
+.faq-q { font-weight: 700; margin-bottom: 6px; }
+.faq-a { color: var(--muted); margin: 0; }
+.disclaimer { font-size: 0.84rem; color: var(--muted); margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+.tool-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 16px; }
+.tool-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--accent);
+  background: rgba(245, 158, 11, 0.14); padding: 3px 8px; border-radius: 6px; margin-bottom: 8px;
+}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Buy Me a Coffee 30-Day Suspension Appeal & Balance Deadline Calculator","url":"https://talyami.github.io/n8n-invoice-extractor/tools/buy-me-a-coffee-suspended-funds-calculator.html","applicationCategory":"BusinessApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Track your 30-day appeal deadline after a Buy Me a Coffee suspension, check payout evidence readiness, and prevent automatic supporter balance refunds."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What happens to held money when Buy Me a Coffee permanently closes an account?","acceptedAnswer":{"@type":"Answer","text":"In many creator suspension cases, unreleased balances are refunded back to supporters rather than paid out unless the creator passes compliance verification in time."}},{"@type":"Question","name":"What evidence should go into the first appeal reply?","acceptedAnswer":{"@type":"Answer","text":"Include government ID matching your payout bank account, public links showing your Buy Me a Coffee URL on active social profiles, timestamps of deliverables, and referral traffic screenshots."}}]}</script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="https://talyami.github.io/n8n-invoice-extractor/tools/">SideHustle Kits: Free Calculators &amp; Recovery Workbooks</a>
+      <div class="nav">
+        <a href="https://talyami.github.io/n8n-invoice-extractor/tools/">All Calculators</a>
+        <a href="https://talyami.github.io/n8n-invoice-extractor/">n8n Linter</a>
+        <a href="https://talyami.gumroad.com/">Storefront</a>
+      </div>
+    </div>
+
+    <span class="badge">CREATOR ACCOUNT FREEZE</span>
+    <h1>Buy Me a Coffee 30-Day Suspension Appeal & Balance Deadline Calculator</h1>
+    <p class="lede">When Buy Me a Coffee suspends an account on processor risk signals, held balances can be refunded to supporters if an appeal fails or misses the review window. Calculate your deadline and readiness score below.</p>
+
+    <div class="card">
+      
+      <div class="grid">
+        <div><label for="freezeDate">Suspension Email Date</label><input type="date" id="freezeDate" value="2026-12-15"></div>
+        <div><label for="heldUsd">Held Creator Balance ($)</label><input type="number" id="heldUsd" value="680" min="0" step="10"></div>
+        <div><label for="proofCount">Proof Items Ready (0 to 6: ID, Socials, Traffic, Work Samples, Payouts, Logs)</label><input type="number" id="proofCount" value="3" min="0" max="6"></div>
+      </div>
+      
+      <div class="results">
+        <div class="stat"><div class="stat-lbl">Target Appeal Cutoff (Day 7)</div><div class="stat-val" id="outDay7">-</div></div>
+        <div class="stat"><div class="stat-lbl">30-Day Refund Risk Date</div><div class="stat-val" id="outDay30">-</div></div>
+        <div class="stat"><div class="stat-lbl">Balance at Risk</div><div class="stat-val" id="outRisk">-</div></div>
+        <div class="stat"><div class="stat-lbl">Evidence Readiness</div><div class="stat-val" id="outScore">-</div></div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h2 style="margin-top:0">Get the Buy Me a Coffee Suspension & Locked-Funds Recovery Pack ($7)</h2>
+      <p style="color:var(--muted);margin-bottom:16px">Includes the 30-day appeal deadline tracker, exact creator identity and traffic-source evidence checklist, supporter-refund objection script, and locked-balance ledger.</p>
+      <a class="btn" href="https://talyami.gumroad.com/l/buy-me-a-coffee-suspension-locked-funds-recovery-pack">Get the BMC Recovery Pack ($7)</a>
+      
+    </div>
+
+    <h2>Common Questions</h2>
+    <div class="faq-item"><div class="faq-q">What happens to held money when Buy Me a Coffee permanently closes an account?</div><p class="faq-a">In many creator suspension cases, unreleased balances are refunded back to supporters rather than paid out unless the creator passes compliance verification in time.</p></div>
+    <div class="faq-item"><div class="faq-q">What evidence should go into the first appeal reply?</div><p class="faq-a">Include government ID matching your payout bank account, public links showing your Buy Me a Coffee URL on active social profiles, timestamps of deliverables, and referral traffic screenshots.</p></div>
+
+    <div class="disclaimer">Independent calculator and template workbook by SideHustle Kits. Not affiliated with Buy Me a Coffee or Stripe. Not legal advice, no reinstatement guarantee.</div>
+  </div>
+  <script>
+      function recalc() {
+        const dStr = document.getElementById('freezeDate').value;
+        const usd = Number(document.getElementById('heldUsd').value || 0);
+        const proofs = Math.min(6, Math.max(0, Number(document.getElementById('proofCount').value || 0)));
+        document.getElementById('outRisk').textContent = '$' + usd.toFixed(2);
+        document.getElementById('outScore').textContent = proofs + ' / 6 items (' + Math.round((proofs / 6) * 100) + '%)';
+        if (dStr) {
+          const s = new Date(dStr + 'T00:00:00Z');
+          const d7 = new Date(s.getTime() + 7 * 86400000);
+          const d30 = new Date(s.getTime() + 30 * 86400000);
+          document.getElementById('outDay7').textContent = d7.toISOString().slice(0, 10);
+          document.getElementById('outDay30').textContent = d30.toISOString().slice(0, 10);
+        }
+      }
+      document.querySelectorAll('input').forEach((el) => el.addEventListener('input', recalc));
+      recalc();
+    </script>
+</body>
+</html>

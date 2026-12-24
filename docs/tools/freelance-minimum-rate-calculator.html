@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freelance Minimum Hourly, Day & Project Rate Calculator</title>
+  <meta name="description" content="Work back from your annual take-home income goal, taxes, overhead, weeks off, and weekly billable hours to calculate your minimum and recommended freelance rates.">
+  <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/tools/freelance-minimum-rate-calculator.html">
+  <meta property="og:title" content="Freelance Minimum Hourly, Day & Project Rate Calculator">
+  <meta property="og:description" content="Work back from your annual take-home income goal, taxes, overhead, weeks off, and weekly billable hours to calculate your minimum and recommended freelance rates.">
+  <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/tools/freelance-minimum-rate-calculator.html">
+  <meta property="og:type" content="website">
+  
+  <style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0b1220;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #f59e0b;
+  --accent-text: #0f172a;
+  --ok: #10b981;
+  --danger: #f43f5e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+a { color: #38bdf8; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 64px; }
+.topbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 26px;
+}
+.brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.92rem; }
+h1 { font-size: 1.95rem; line-height: 1.22; margin: 0 0 10px; }
+h2 { font-size: 1.28rem; margin: 28px 0 12px; }
+.lede { color: var(--muted); font-size: 1.04rem; margin: 0 0 22px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+input, select {
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel-alt); color: var(--text); font-size: 0.98rem;
+}
+.results {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+  margin-top: 16px;
+}
+.stat {
+  background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+}
+.stat-lbl { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+.cta-box {
+  background: linear-gradient(180deg, #1e293b 0%, #172033 100%);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 22px 0;
+}
+.btn {
+  display: inline-block; background: var(--accent); color: var(--accent-text);
+  font-weight: 700; padding: 11px 18px; border-radius: 8px; border: none;
+  cursor: pointer; font-size: 0.98rem; text-decoration: none;
+}
+.btn:hover { filter: brightness(1.06); text-decoration: none; }
+.btn-sec {
+  background: transparent; color: var(--text); border: 1px solid var(--border); margin-left: 8px;
+}
+ul.clean { padding-left: 20px; margin: 10px 0; }
+ul.clean li { margin-bottom: 7px; }
+.faq-item { border-top: 1px solid var(--border); padding: 14px 0; }
+.faq-q { font-weight: 700; margin-bottom: 6px; }
+.faq-a { color: var(--muted); margin: 0; }
+.disclaimer { font-size: 0.84rem; color: var(--muted); margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+.tool-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 16px; }
+.tool-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--accent);
+  background: rgba(245, 158, 11, 0.14); padding: 3px 8px; border-radius: 6px; margin-bottom: 8px;
+}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Freelance Minimum Hourly, Day & Project Rate Calculator","url":"https://talyami.github.io/n8n-invoice-extractor/tools/freelance-minimum-rate-calculator.html","applicationCategory":"BusinessApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Work back from your annual take-home income goal, taxes, overhead, weeks off, and weekly billable hours to calculate your minimum and recommended freelance rates."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is 20 to 25 billable hours per week realistic for solo freelancers?","acceptedAnswer":{"@type":"Answer","text":"Scoping, proposals, invoicing, client calls, and marketing typically consume 35% to 45% of a 40-hour workweek, so your billable hours must cover the full week."}},{"@type":"Question","name":"Does the Excel and Google Sheets workbook support non-USD currencies?","acceptedAnswer":{"@type":"Answer","text":"Yes. You enter your currency symbol once on the Settings tab and every quote, invoice, and profit chart updates automatically."}}]}</script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="https://talyami.github.io/n8n-invoice-extractor/tools/">SideHustle Kits: Free Calculators &amp; Recovery Workbooks</a>
+      <div class="nav">
+        <a href="https://talyami.github.io/n8n-invoice-extractor/tools/">All Calculators</a>
+        <a href="https://talyami.github.io/n8n-invoice-extractor/">n8n Linter</a>
+        <a href="https://talyami.gumroad.com/">Storefront</a>
+      </div>
+    </div>
+
+    <span class="badge">FREELANCE PRICING & CASH OS</span>
+    <h1>Freelance Minimum Hourly, Day & Project Rate Calculator</h1>
+    <p class="lede">Most freelancers underprice because they divide their desired salary by 40 hours a week instead of actual billable hours after admin, vacation, overhead, and taxes.</p>
+
+    <div class="card">
+      
+      <div class="grid">
+        <div><label for="takeHome">Annual Take-Home Goal ($)</label><input type="number" id="takeHome" value="75000" min="1000" step="1000"></div>
+        <div><label for="expenses">Annual Business Expenses ($)</label><input type="number" id="expenses" value="6000" min="0" step="250"></div>
+        <div><label for="taxPct">Estimated Tax Set-Aside (%)</label><input type="number" id="taxPct" value="25" min="0" max="60"></div>
+        <div><label for="weeksOff">Weeks Off / Year (Vacation + Sick)</label><input type="number" id="weeksOff" value="4" min="0" max="26"></div>
+        <div><label for="billHrs">Billable Hours / Week</label><input type="number" id="billHrs" value="24" min="1" max="60"></div>
+        <div><label for="projHrs">Sample Project Scoped Hours</label><input type="number" id="projHrs" value="30" min="1" max="500"></div>
+      </div>
+      
+      <div class="results">
+        <div class="stat"><div class="stat-lbl">Minimum Hourly Rate</div><div class="stat-val" id="outMinHr">-</div></div>
+        <div class="stat"><div class="stat-lbl">Recommended Rate (+20% Buffer)</div><div class="stat-val" id="outRecHr">-</div></div>
+        <div class="stat"><div class="stat-lbl">Recommended Day Rate (7h)</div><div class="stat-val" id="outDay">-</div></div>
+        <div class="stat"><div class="stat-lbl">Scoped Project Quote</div><div class="stat-val" id="outProj">-</div></div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h2 style="margin-top:0">Download the Excel & Google Sheets Workbooks ($0 Free Calculator or $19 Full Client & Cash OS)</h2>
+      <p style="color:var(--muted);margin-bottom:16px">Grab the standalone Rate Calculator spreadsheet free ($0), or get the complete Freelance Client & Cash OS ($19) with 3-tier Quote Builder, Overdue Invoice Tracker, Printable PDF Invoice, and Monthly Profit Dashboard.</p>
+      <a class="btn" href="https://talyami.gumroad.com/l/xbahv">Get Freelance Client & Cash OS ($19)</a>
+      <a class="btn btn-sec" href="https://talyami.gumroad.com/l/djixjn">Download Free Excel/Sheets Calculator ($0)</a>
+    </div>
+
+    <h2>Common Questions</h2>
+    <div class="faq-item"><div class="faq-q">Why is 20 to 25 billable hours per week realistic for solo freelancers?</div><p class="faq-a">Scoping, proposals, invoicing, client calls, and marketing typically consume 35% to 45% of a 40-hour workweek, so your billable hours must cover the full week.</p></div>
+    <div class="faq-item"><div class="faq-q">Does the Excel and Google Sheets workbook support non-USD currencies?</div><p class="faq-a">Yes. You enter your currency symbol once on the Settings tab and every quote, invoice, and profit chart updates automatically.</p></div>
+
+    <div class="disclaimer">Formula-driven spreadsheets for Excel and Google Sheets (zero macros, works in any currency).</div>
+  </div>
+  <script>
+      function recalc() {
+        const net = Number(document.getElementById('takeHome').value || 0);
+        const exp = Number(document.getElementById('expenses').value || 0);
+        const tax = Math.min(0.75, Math.max(0, Number(document.getElementById('taxPct').value || 0) / 100));
+        const wks = Math.max(1, 52 - Number(document.getElementById('weeksOff').value || 0));
+        const hrs = Math.max(1, Number(document.getElementById('billHrs').value || 1));
+        const pHrs = Math.max(1, Number(document.getElementById('projHrs').value || 1));
+        const grossNeeded = (net / (1 - tax)) + exp;
+        const annualBillHrs = wks * hrs;
+        const minHr = grossNeeded / annualBillHrs;
+        const recHr = minHr * 1.2;
+        document.getElementById('outMinHr').textContent = '$' + Math.ceil(minHr);
+        document.getElementById('outRecHr').textContent = '$' + Math.ceil(recHr);
+        document.getElementById('outDay').textContent = '$' + Math.ceil(recHr * 7);
+        document.getElementById('outProj').textContent = '$' + Math.ceil(recHr * pHrs);
+      }
+      document.querySelectorAll('input').forEach((el) => el.addEventListener('input', recalc));
+      recalc();
+    </script>
+</body>
+</html>

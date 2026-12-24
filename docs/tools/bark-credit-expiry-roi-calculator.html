@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bark 3-Month Credit Expiry Countdown & Cost-Per-Won-Job Calculator</title>
+  <meta name="description" content="Check when your prepaid Bark credits expire, calculate your real cost per booked job, and see whether buying another credit pack is profitable.">
+  <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/tools/bark-credit-expiry-roi-calculator.html">
+  <meta property="og:title" content="Bark 3-Month Credit Expiry Countdown & Cost-Per-Won-Job Calculator">
+  <meta property="og:description" content="Check when your prepaid Bark credits expire, calculate your real cost per booked job, and see whether buying another credit pack is profitable.">
+  <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/tools/bark-credit-expiry-roi-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://talyami.github.io/n8n-invoice-extractor/covers/bark-credit-expiry-tracker.png">
+  <style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0b1220;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #f59e0b;
+  --accent-text: #0f172a;
+  --ok: #10b981;
+  --danger: #f43f5e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+a { color: #38bdf8; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 64px; }
+.topbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 26px;
+}
+.brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.92rem; }
+h1 { font-size: 1.95rem; line-height: 1.22; margin: 0 0 10px; }
+h2 { font-size: 1.28rem; margin: 28px 0 12px; }
+.lede { color: var(--muted); font-size: 1.04rem; margin: 0 0 22px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+input, select {
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel-alt); color: var(--text); font-size: 0.98rem;
+}
+.results {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+  margin-top: 16px;
+}
+.stat {
+  background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+}
+.stat-lbl { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+.cta-box {
+  background: linear-gradient(180deg, #1e293b 0%, #172033 100%);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 22px 0;
+}
+.btn {
+  display: inline-block; background: var(--accent); color: var(--accent-text);
+  font-weight: 700; padding: 11px 18px; border-radius: 8px; border: none;
+  cursor: pointer; font-size: 0.98rem; text-decoration: none;
+}
+.btn:hover { filter: brightness(1.06); text-decoration: none; }
+.btn-sec {
+  background: transparent; color: var(--text); border: 1px solid var(--border); margin-left: 8px;
+}
+ul.clean { padding-left: 20px; margin: 10px 0; }
+ul.clean li { margin-bottom: 7px; }
+.faq-item { border-top: 1px solid var(--border); padding: 14px 0; }
+.faq-q { font-weight: 700; margin-bottom: 6px; }
+.faq-a { color: var(--muted); margin: 0; }
+.disclaimer { font-size: 0.84rem; color: var(--muted); margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+.tool-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 16px; }
+.tool-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--accent);
+  background: rgba(245, 158, 11, 0.14); padding: 3px 8px; border-radius: 6px; margin-bottom: 8px;
+}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Bark 3-Month Credit Expiry Countdown & Cost-Per-Won-Job Calculator","url":"https://talyami.github.io/n8n-invoice-extractor/tools/bark-credit-expiry-roi-calculator.html","applicationCategory":"BusinessApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Check when your prepaid Bark credits expire, calculate your real cost per booked job, and see whether buying another credit pack is profitable."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I know if Bark leads are profitable for a service?","acceptedAnswer":{"@type":"Answer","text":"Divide your cost per contacted lead by your actual closed-job win rate to find your customer acquisition cost, then subtract that figure from your gross profit per job."}},{"@type":"Question","name":"When can you request a credit return on an invalid lead?","acceptedAnswer":{"@type":"Answer","text":"Track disconnected phone numbers, duplicate listings, or out-of-area requests immediately upon purchase so you file credit return requests before the platform review window closes."}}]}</script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="https://talyami.github.io/n8n-invoice-extractor/tools/">SideHustle Kits: Free Calculators &amp; Recovery Workbooks</a>
+      <div class="nav">
+        <a href="https://talyami.github.io/n8n-invoice-extractor/tools/">All Calculators</a>
+        <a href="https://talyami.github.io/n8n-invoice-extractor/">n8n Linter</a>
+        <a href="https://talyami.gumroad.com/">Storefront</a>
+      </div>
+    </div>
+
+    <span class="badge">BARK LEAD ROI & EXPIRY</span>
+    <h1>Bark 3-Month Credit Expiry Countdown & Cost-Per-Won-Job Calculator</h1>
+    <p class="lede">Prepaid Bark credits can expire after 3 months if unused, and high lead response costs quickly erase service margins. Enter your credit pack numbers below.</p>
+
+    <div class="card">
+      
+      <div class="grid">
+        <div><label for="packDate">Credit Pack Purchase Date</label><input type="date" id="packDate" value="2026-10-15"></div>
+        <div><label for="creditsBought">Credits Purchased</label><input type="number" id="creditsBought" value="200" min="1"></div>
+        <div><label for="packCost">Total Pack Cost ($)</label><input type="number" id="packCost" value="340" min="1" step="5"></div>
+        <div><label for="creditsPerLead">Avg Credits Per Lead Contacted</label><input type="number" id="creditsPerLead" value="14" min="1"></div>
+        <div><label for="winRate">Booked Job Win Rate (%)</label><input type="number" id="winRate" value="15" min="1" max="100"></div>
+        <div><label for="jobProfit">Gross Profit Per Won Job ($)</label><input type="number" id="jobProfit" value="280" min="0" step="10"></div>
+      </div>
+      
+      <div class="results">
+        <div class="stat"><div class="stat-lbl">90-Day Expiry Date</div><div class="stat-val" id="outExp">-</div></div>
+        <div class="stat"><div class="stat-lbl">Cost Per Lead Contacted</div><div class="stat-val" id="outCpl">-</div></div>
+        <div class="stat"><div class="stat-lbl">Acquisition Cost / Won Job</div><div class="stat-val" id="outCac">-</div></div>
+        <div class="stat"><div class="stat-lbl">Net Profit Per Won Job</div><div class="stat-val" id="outMargin">-</div></div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h2 style="margin-top:0">Get the Bark Credit Expiry & Lead Profit Tracker ($7)</h2>
+      <p style="color:var(--muted);margin-bottom:16px">Includes fill-in credit pack expiry tables, per-service lead conversion and net profit tracker, bad-lead credit return deadline checklist, and refund request scripts.</p>
+      <a class="btn" href="https://talyami.gumroad.com/l/bark-credit-expiry-lead-profit-tracker">Get the Bark Profit Tracker ($7)</a>
+      
+    </div>
+
+    <h2>Common Questions</h2>
+    <div class="faq-item"><div class="faq-q">How do I know if Bark leads are profitable for a service?</div><p class="faq-a">Divide your cost per contacted lead by your actual closed-job win rate to find your customer acquisition cost, then subtract that figure from your gross profit per job.</p></div>
+    <div class="faq-item"><div class="faq-q">When can you request a credit return on an invalid lead?</div><p class="faq-a">Track disconnected phone numbers, duplicate listings, or out-of-area requests immediately upon purchase so you file credit return requests before the platform review window closes.</p></div>
+
+    <div class="disclaimer">Independent calculator and workbook by SideHustle Kits. Not affiliated with Bark.com.</div>
+  </div>
+  <script>
+      function recalc() {
+        const dStr = document.getElementById('packDate').value;
+        const creds = Math.max(1, Number(document.getElementById('creditsBought').value || 1));
+        const cost = Number(document.getElementById('packCost').value || 0);
+        const cplCreds = Math.max(1, Number(document.getElementById('creditsPerLead').value || 1));
+        const win = Math.max(0.01, Number(document.getElementById('winRate').value || 1) / 100);
+        const gp = Number(document.getElementById('jobProfit').value || 0);
+        const costPerCred = cost / creds;
+        const cpl = costPerCred * cplCreds;
+        const cac = cpl / win;
+        const net = gp - cac;
+        document.getElementById('outCpl').textContent = '$' + cpl.toFixed(2);
+        document.getElementById('outCac').textContent = '$' + cac.toFixed(2);
+        document.getElementById('outMargin').textContent = (net >= 0 ? '$' : '-$') + Math.abs(net).toFixed(2);
+        if (dStr) {
+          const s = new Date(dStr + 'T00:00:00Z');
+          const exp = new Date(s.getTime() + 90 * 86400000);
+          document.getElementById('outExp').textContent = exp.toISOString().slice(0, 10);
+        }
+      }
+      document.querySelectorAll('input').forEach((el) => el.addEventListener('input', recalc));
+      recalc();
+    </script>
+</body>
+</html>

@@ -2,26 +2,54 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://talyami.github.io/n8n-invoice-extractor/</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://talyami.github.io/n8n-invoice-extractor/cost-calculator.html</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://talyami.github.io/n8n-invoice-extractor/guides/n8n-ollama-docker-groq-openai.html</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://talyami.github.io/n8n-invoice-extractor/guides/4-bugs-gmail-invoice-n8n.html</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://talyami.github.io/n8n-invoice-extractor/tools/</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://talyami.github.io/n8n-invoice-extractor/tools/whatnot-frozen-payout-calculator.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://talyami.github.io/n8n-invoice-extractor/tools/buy-me-a-coffee-suspended-funds-calculator.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://talyami.github.io/n8n-invoice-extractor/tools/salon-marketplace-fee-audit-calculator.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://talyami.github.io/n8n-invoice-extractor/tools/bark-credit-expiry-roi-calculator.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://talyami.github.io/n8n-invoice-extractor/tools/artificial-streaming-royalty-hold-calculator.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://talyami.github.io/n8n-invoice-extractor/tools/adobe-stock-suspension-evidence-checklist.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://talyami.github.io/n8n-invoice-extractor/tools/freelance-minimum-rate-calculator.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://talyami.github.io/n8n-invoice-extractor/tools/n8n-setup.html</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
 </urlset>

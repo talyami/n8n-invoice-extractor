@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artificial-Streaming Royalty Hold & Undisputed Catalog Calculator</title>
+  <meta name="description" content="Separate clean catalog royalties from flagged tracks when a music distributor freezes payouts over artificial streaming alerts, and check per-track penalty exposure.">
+  <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/tools/artificial-streaming-royalty-hold-calculator.html">
+  <meta property="og:title" content="Artificial-Streaming Royalty Hold & Undisputed Catalog Calculator">
+  <meta property="og:description" content="Separate clean catalog royalties from flagged tracks when a music distributor freezes payouts over artificial streaming alerts, and check per-track penalty exposure.">
+  <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/tools/artificial-streaming-royalty-hold-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://talyami.github.io/n8n-invoice-extractor/covers/artificial-streaming-recovery-pack.png">
+  <style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0b1220;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #f59e0b;
+  --accent-text: #0f172a;
+  --ok: #10b981;
+  --danger: #f43f5e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+a { color: #38bdf8; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 64px; }
+.topbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 26px;
+}
+.brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.92rem; }
+h1 { font-size: 1.95rem; line-height: 1.22; margin: 0 0 10px; }
+h2 { font-size: 1.28rem; margin: 28px 0 12px; }
+.lede { color: var(--muted); font-size: 1.04rem; margin: 0 0 22px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+input, select {
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel-alt); color: var(--text); font-size: 0.98rem;
+}
+.results {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+  margin-top: 16px;
+}
+.stat {
+  background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+}
+.stat-lbl { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+.cta-box {
+  background: linear-gradient(180deg, #1e293b 0%, #172033 100%);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 22px 0;
+}
+.btn {
+  display: inline-block; background: var(--accent); color: var(--accent-text);
+  font-weight: 700; padding: 11px 18px; border-radius: 8px; border: none;
+  cursor: pointer; font-size: 0.98rem; text-decoration: none;
+}
+.btn:hover { filter: brightness(1.06); text-decoration: none; }
+.btn-sec {
+  background: transparent; color: var(--text); border: 1px solid var(--border); margin-left: 8px;
+}
+ul.clean { padding-left: 20px; margin: 10px 0; }
+ul.clean li { margin-bottom: 7px; }
+.faq-item { border-top: 1px solid var(--border); padding: 14px 0; }
+.faq-q { font-weight: 700; margin-bottom: 6px; }
+.faq-a { color: var(--muted); margin: 0; }
+.disclaimer { font-size: 0.84rem; color: var(--muted); margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+.tool-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 16px; }
+.tool-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--accent);
+  background: rgba(245, 158, 11, 0.14); padding: 3px 8px; border-radius: 6px; margin-bottom: 8px;
+}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Artificial-Streaming Royalty Hold & Undisputed Catalog Calculator","url":"https://talyami.github.io/n8n-invoice-extractor/tools/artificial-streaming-royalty-hold-calculator.html","applicationCategory":"BusinessApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Separate clean catalog royalties from flagged tracks when a music distributor freezes payouts over artificial streaming alerts, and check per-track penalty exposure."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What should an artist ask their distributor first after an artificial-streaming hold?","acceptedAnswer":{"@type":"Answer","text":"Ask for the exact ISRC codes, store report month, and stream counts flagged, and request immediate release of royalties earned by all unflagged tracks in your catalog."}},{"@type":"Question","name":"What if a third-party playlist added my song to bots without my consent?","acceptedAnswer":{"@type":"Answer","text":"Compile dated receipts, Spotify for Artists source-of-stream screenshots, and outreach logs showing you never purchased guaranteed streams, and submit them in one structured packet."}}]}</script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="https://talyami.github.io/n8n-invoice-extractor/tools/">SideHustle Kits: Free Calculators &amp; Recovery Workbooks</a>
+      <div class="nav">
+        <a href="https://talyami.github.io/n8n-invoice-extractor/tools/">All Calculators</a>
+        <a href="https://talyami.github.io/n8n-invoice-extractor/">n8n Linter</a>
+        <a href="https://talyami.gumroad.com/">Storefront</a>
+      </div>
+    </div>
+
+    <span class="badge">INDEPENDENT ARTIST ROYALTIES</span>
+    <h1>Artificial-Streaming Royalty Hold & Undisputed Catalog Calculator</h1>
+    <p class="lede">When a distributor freezes your entire balance over an irregular-streaming notice on one track, separate your undisputed catalog earnings from flagged tracks below.</p>
+
+    <div class="card">
+      
+      <div class="grid">
+        <div><label for="totalFrozen">Total Frozen Distributor Balance ($)</label><input type="number" id="totalFrozen" value="920" min="0" step="10"></div>
+        <div><label for="flaggedRev">Earnings From Flagged Track(s) ($)</label><input type="number" id="flaggedRev" value="110" min="0" step="5"></div>
+        <div><label for="flaggedTracks">Number of Flagged Tracks</label><input type="number" id="flaggedTracks" value="1" min="0" max="50"></div>
+        <div><label for="feePerTrack">Distributor Per-Track Penalty ($)</label><input type="number" id="feePerTrack" value="10" min="0" step="1"></div>
+      </div>
+      
+      <div class="results">
+        <div class="stat"><div class="stat-lbl">Undisputed Clean Royalties</div><div class="stat-val" id="outClean">-</div></div>
+        <div class="stat"><div class="stat-lbl">Clean Share of Balance</div><div class="stat-val" id="outPct">-</div></div>
+        <div class="stat"><div class="stat-lbl">Max Per-Track Fee Exposure</div><div class="stat-val" id="outPenalty">-</div></div>
+        <div class="stat"><div class="stat-lbl">Net Undisputed Release Ask</div><div class="stat-val" id="outAsk">-</div></div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h2 style="margin-top:0">Get the Artificial-Streaming Funds Recovery Pack ($7)</h2>
+      <p style="color:var(--muted);margin-bottom:16px">Includes the track-by-track clean vs. flagged ISRC ledger, organic promotion evidence log, and written distributor demand templates to release undisputed royalties.</p>
+      <a class="btn" href="https://talyami.gumroad.com/l/artificial-streaming-funds-recovery-pack">Get the Artist Recovery Pack ($7)</a>
+      
+    </div>
+
+    <h2>Common Questions</h2>
+    <div class="faq-item"><div class="faq-q">What should an artist ask their distributor first after an artificial-streaming hold?</div><p class="faq-a">Ask for the exact ISRC codes, store report month, and stream counts flagged, and request immediate release of royalties earned by all unflagged tracks in your catalog.</p></div>
+    <div class="faq-item"><div class="faq-q">What if a third-party playlist added my song to bots without my consent?</div><p class="faq-a">Compile dated receipts, Spotify for Artists source-of-stream screenshots, and outreach logs showing you never purchased guaranteed streams, and submit them in one structured packet.</p></div>
+
+    <div class="disclaimer">Independent calculator and evidence workbook for artists. Not affiliated with Spotify, DistroKid, TuneCore, or CD Baby. Not legal advice.</div>
+  </div>
+  <script>
+      function recalc() {
+        const tot = Number(document.getElementById('totalFrozen').value || 0);
+        const flag = Math.min(tot, Number(document.getElementById('flaggedRev').value || 0));
+        const n = Number(document.getElementById('flaggedTracks').value || 0);
+        const fee = Number(document.getElementById('feePerTrack').value || 0);
+        const clean = Math.max(0, tot - flag);
+        const pen = n * fee;
+        const pct = tot > 0 ? Math.round((clean / tot) * 100) : 0;
+        document.getElementById('outClean').textContent = '$' + clean.toFixed(2);
+        document.getElementById('outPct').textContent = pct + '%';
+        document.getElementById('outPenalty').textContent = '$' + pen.toFixed(2);
+        document.getElementById('outAsk').textContent = '$' + Math.max(0, clean - pen).toFixed(2);
+      }
+      document.querySelectorAll('input').forEach((el) => el.addEventListener('input', recalc));
+      recalc();
+    </script>
+</body>
+</html>

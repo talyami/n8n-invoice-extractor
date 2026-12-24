@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booksy Boost & Fresha Existing-Client Marketplace Fee Audit Calculator</title>
+  <meta name="description" content="Calculate how much your salon or barbershop lost to new-client marketplace fees charged on repeat clients, and prepare an itemized fee claim-back.">
+  <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/tools/salon-marketplace-fee-audit-calculator.html">
+  <meta property="og:title" content="Booksy Boost & Fresha Existing-Client Marketplace Fee Audit Calculator">
+  <meta property="og:description" content="Calculate how much your salon or barbershop lost to new-client marketplace fees charged on repeat clients, and prepare an itemized fee claim-back.">
+  <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/tools/salon-marketplace-fee-audit-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://talyami.github.io/n8n-invoice-extractor/covers/salon-fee-claim-back-pack.png">
+  <style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0b1220;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #f59e0b;
+  --accent-text: #0f172a;
+  --ok: #10b981;
+  --danger: #f43f5e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+a { color: #38bdf8; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 64px; }
+.topbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 26px;
+}
+.brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.92rem; }
+h1 { font-size: 1.95rem; line-height: 1.22; margin: 0 0 10px; }
+h2 { font-size: 1.28rem; margin: 28px 0 12px; }
+.lede { color: var(--muted); font-size: 1.04rem; margin: 0 0 22px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+input, select {
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel-alt); color: var(--text); font-size: 0.98rem;
+}
+.results {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+  margin-top: 16px;
+}
+.stat {
+  background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+}
+.stat-lbl { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+.cta-box {
+  background: linear-gradient(180deg, #1e293b 0%, #172033 100%);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 22px 0;
+}
+.btn {
+  display: inline-block; background: var(--accent); color: var(--accent-text);
+  font-weight: 700; padding: 11px 18px; border-radius: 8px; border: none;
+  cursor: pointer; font-size: 0.98rem; text-decoration: none;
+}
+.btn:hover { filter: brightness(1.06); text-decoration: none; }
+.btn-sec {
+  background: transparent; color: var(--text); border: 1px solid var(--border); margin-left: 8px;
+}
+ul.clean { padding-left: 20px; margin: 10px 0; }
+ul.clean li { margin-bottom: 7px; }
+.faq-item { border-top: 1px solid var(--border); padding: 14px 0; }
+.faq-q { font-weight: 700; margin-bottom: 6px; }
+.faq-a { color: var(--muted); margin: 0; }
+.disclaimer { font-size: 0.84rem; color: var(--muted); margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+.tool-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 16px; }
+.tool-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--accent);
+  background: rgba(245, 158, 11, 0.14); padding: 3px 8px; border-radius: 6px; margin-bottom: 8px;
+}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Booksy Boost & Fresha Existing-Client Marketplace Fee Audit Calculator","url":"https://talyami.github.io/n8n-invoice-extractor/tools/salon-marketplace-fee-audit-calculator.html","applicationCategory":"BusinessApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Calculate how much your salon or barbershop lost to new-client marketplace fees charged on repeat clients, and prepare an itemized fee claim-back."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do repeat salon clients get charged a new-client marketplace commission?","acceptedAnswer":{"@type":"Answer","text":"If an existing client books through a marketplace discovery link using a different phone number, Apple Hide My Email address, or before your client CSV was imported, automated billing flags them as new."}},{"@type":"Question","name":"How fast do I need to dispute a wrong new-client commission?","acceptedAnswer":{"@type":"Answer","text":"Audit every statement cycle before the billing dispute deadline closes, attaching dated proof of a prior appointment or payment predating the marketplace booking."}}]}</script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="https://talyami.github.io/n8n-invoice-extractor/tools/">SideHustle Kits: Free Calculators &amp; Recovery Workbooks</a>
+      <div class="nav">
+        <a href="https://talyami.github.io/n8n-invoice-extractor/tools/">All Calculators</a>
+        <a href="https://talyami.github.io/n8n-invoice-extractor/">n8n Linter</a>
+        <a href="https://talyami.gumroad.com/">Storefront</a>
+      </div>
+    </div>
+
+    <span class="badge">BOOKSY BOOST & FRESHA AUDIT</span>
+    <h1>Booksy Boost & Fresha Existing-Client Marketplace Fee Audit Calculator</h1>
+    <p class="lede">Marketplace discovery features charge 20% to 30% on a client first visit, yet repeat clients who book under a second email or marketplace link often get billed as new. Calculate your overcharged fees below.</p>
+
+    <div class="card">
+      
+      <div class="grid">
+        <div><label for="misflaggedCount">Misflagged Repeat Clients / Month</label><input type="number" id="misflaggedCount" value="6" min="0" step="1"></div>
+        <div><label for="avgTicket">Average First-Visit Ticket ($)</label><input type="number" id="avgTicket" value="95" min="0" step="5"></div>
+        <div><label for="feePct">Marketplace New-Client Fee (%)</label><input type="number" id="feePct" value="25" min="1" max="50" step="0.5"></div>
+        <div><label for="monthsBack">Months Inside Dispute Window</label><input type="number" id="monthsBack" value="1" min="1" max="12"></div>
+      </div>
+      
+      <div class="results">
+        <div class="stat"><div class="stat-lbl">Fee Per Misflagged Client</div><div class="stat-val" id="outPerClient">-</div></div>
+        <div class="stat"><div class="stat-lbl">Monthly Overcharge</div><div class="stat-val" id="outMonthly">-</div></div>
+        <div class="stat"><div class="stat-lbl">Claimable Window Total</div><div class="stat-val" id="outClaimable">-</div></div>
+        <div class="stat"><div class="stat-lbl">12-Month Leak If Unfixed</div><div class="stat-val" id="outAnnual">-</div></div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h2 style="margin-top:0">Get the Salon Fee Claim-Back Pack ($7)</h2>
+      <p style="color:var(--muted);margin-bottom:16px">Includes the monthly repeat-client fee audit table, acceptable prior-visit proof menu (POS receipts, SMS logs, old calendar entries), filing deadline tracker, and dispute scripts.</p>
+      <a class="btn" href="https://talyami.gumroad.com/l/salon-fee-claim-back-pack">Get the Salon Fee Claim-Back Pack ($7)</a>
+      
+    </div>
+
+    <h2>Common Questions</h2>
+    <div class="faq-item"><div class="faq-q">Why do repeat salon clients get charged a new-client marketplace commission?</div><p class="faq-a">If an existing client books through a marketplace discovery link using a different phone number, Apple Hide My Email address, or before your client CSV was imported, automated billing flags them as new.</p></div>
+    <div class="faq-item"><div class="faq-q">How fast do I need to dispute a wrong new-client commission?</div><p class="faq-a">Audit every statement cycle before the billing dispute deadline closes, attaching dated proof of a prior appointment or payment predating the marketplace booking.</p></div>
+
+    <div class="disclaimer">Independent calculator and audit workbook by SideHustle Kits. Not affiliated with Booksy or Fresha.</div>
+  </div>
+  <script>
+      function recalc() {
+        const c = Number(document.getElementById('misflaggedCount').value || 0);
+        const t = Number(document.getElementById('avgTicket').value || 0);
+        const pct = Number(document.getElementById('feePct').value || 0) / 100;
+        const m = Number(document.getElementById('monthsBack').value || 1);
+        const per = t * pct;
+        const monthly = c * per;
+        document.getElementById('outPerClient').textContent = '$' + per.toFixed(2);
+        document.getElementById('outMonthly').textContent = '$' + monthly.toFixed(2);
+        document.getElementById('outClaimable').textContent = '$' + (monthly * m).toFixed(2);
+        document.getElementById('outAnnual').textContent = '$' + (monthly * 12).toFixed(2);
+      }
+      document.querySelectorAll('input').forEach((el) => el.addEventListener('input', recalc));
+      recalc();
+    </script>
+</body>
+</html>

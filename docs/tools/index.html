@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payout Hold, Fee Audit &amp; Freelance Rate Calculators | SideHustle Kits</title>
+  <meta name="description" content="Free browser calculators for frozen seller payouts (Whatnot, Buy Me a Coffee, Adobe Stock, music distributors), salon marketplace fee audits, Bark lead ROI, freelance rates, and n8n AI workflows.">
+  <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/tools/">
+  <meta property="og:title" content="Payout Hold, Fee Audit &amp; Freelance Rate Calculators | SideHustle Kits">
+  <meta property="og:description" content="Free browser calculators for frozen payouts, repeat-client marketplace fee audits, Bark credit expiry, freelance pricing, and n8n workflow costs.">
+  <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/tools/">
+  <meta property="og:type" content="website">
+  <style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0b1220;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #f59e0b;
+  --accent-text: #0f172a;
+  --ok: #10b981;
+  --danger: #f43f5e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+a { color: #38bdf8; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 64px; }
+.topbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 26px;
+}
+.brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.92rem; }
+h1 { font-size: 1.95rem; line-height: 1.22; margin: 0 0 10px; }
+h2 { font-size: 1.28rem; margin: 28px 0 12px; }
+.lede { color: var(--muted); font-size: 1.04rem; margin: 0 0 22px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+input, select {
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel-alt); color: var(--text); font-size: 0.98rem;
+}
+.results {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+  margin-top: 16px;
+}
+.stat {
+  background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+}
+.stat-lbl { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+.cta-box {
+  background: linear-gradient(180deg, #1e293b 0%, #172033 100%);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 22px 0;
+}
+.btn {
+  display: inline-block; background: var(--accent); color: var(--accent-text);
+  font-weight: 700; padding: 11px 18px; border-radius: 8px; border: none;
+  cursor: pointer; font-size: 0.98rem; text-decoration: none;
+}
+.btn:hover { filter: brightness(1.06); text-decoration: none; }
+.btn-sec {
+  background: transparent; color: var(--text); border: 1px solid var(--border); margin-left: 8px;
+}
+ul.clean { padding-left: 20px; margin: 10px 0; }
+ul.clean li { margin-bottom: 7px; }
+.faq-item { border-top: 1px solid var(--border); padding: 14px 0; }
+.faq-q { font-weight: 700; margin-bottom: 6px; }
+.faq-a { color: var(--muted); margin: 0; }
+.disclaimer { font-size: 0.84rem; color: var(--muted); margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+.tool-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 16px; }
+.tool-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--accent);
+  background: rgba(245, 158, 11, 0.14); padding: 3px 8px; border-radius: 6px; margin-bottom: 8px;
+}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="brand">SideHustle Kits</span>
+      <div class="nav">
+        <a href="https://talyami.github.io/n8n-invoice-extractor/">n8n Linter &amp; Swapper</a>
+        <a href="https://talyami.github.io/n8n-invoice-extractor/cost-calculator.html">LLM Cost Calculator</a>
+        <a href="https://talyami.gumroad.com/">All Workbooks</a>
+      </div>
+    </div>
+
+    <h1>Free Payout Hold, Fee Audit &amp; Rate Calculators</h1>
+    <p class="lede">Run exact deadline, fee-overcharge, and pricing math locally in your browser with zero signup. Each calculator pairs with an optional template workbook when you need ready-to-send appeal ledgers, scripts, or spreadsheets.</p>
+
+    <div class="tool-list">
+      
+      <div class="tool-card">
+        <div>
+          <span class="badge">SELLER PAYOUT HOLD</span>
+          <h2 style="font-size:1.12rem;margin:6px 0 8px"><a href="https://talyami.github.io/n8n-invoice-extractor/tools/whatnot-frozen-payout-calculator.html" style="color:var(--text)">Whatnot 60-Day Frozen Payout Release Date & Balance Calculator</a></h2>
+          <p style="color:var(--muted);font-size:0.92rem;margin:0 0 14px">Calculate your 60-day Whatnot payout release date after an account suspension or ban, reconcile pending orders and refunds, and build an itemized balance ledger.</p>
+        </div>
+        <div><a class="btn" href="https://talyami.github.io/n8n-invoice-extractor/tools/whatnot-frozen-payout-calculator.html">Open Free Calculator</a></div>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <span class="badge">CREATOR ACCOUNT FREEZE</span>
+          <h2 style="font-size:1.12rem;margin:6px 0 8px"><a href="https://talyami.github.io/n8n-invoice-extractor/tools/buy-me-a-coffee-suspended-funds-calculator.html" style="color:var(--text)">Buy Me a Coffee 30-Day Suspension Appeal & Balance Deadline Calculator</a></h2>
+          <p style="color:var(--muted);font-size:0.92rem;margin:0 0 14px">Track your 30-day appeal deadline after a Buy Me a Coffee suspension, check payout evidence readiness, and prevent automatic supporter balance refunds.</p>
+        </div>
+        <div><a class="btn" href="https://talyami.github.io/n8n-invoice-extractor/tools/buy-me-a-coffee-suspended-funds-calculator.html">Open Free Calculator</a></div>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <span class="badge">BOOKSY BOOST & FRESHA AUDIT</span>
+          <h2 style="font-size:1.12rem;margin:6px 0 8px"><a href="https://talyami.github.io/n8n-invoice-extractor/tools/salon-marketplace-fee-audit-calculator.html" style="color:var(--text)">Booksy Boost & Fresha Existing-Client Marketplace Fee Audit Calculator</a></h2>
+          <p style="color:var(--muted);font-size:0.92rem;margin:0 0 14px">Calculate how much your salon or barbershop lost to new-client marketplace fees charged on repeat clients, and prepare an itemized fee claim-back.</p>
+        </div>
+        <div><a class="btn" href="https://talyami.github.io/n8n-invoice-extractor/tools/salon-marketplace-fee-audit-calculator.html">Open Free Calculator</a></div>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <span class="badge">BARK LEAD ROI & EXPIRY</span>
+          <h2 style="font-size:1.12rem;margin:6px 0 8px"><a href="https://talyami.github.io/n8n-invoice-extractor/tools/bark-credit-expiry-roi-calculator.html" style="color:var(--text)">Bark 3-Month Credit Expiry Countdown & Cost-Per-Won-Job Calculator</a></h2>
+          <p style="color:var(--muted);font-size:0.92rem;margin:0 0 14px">Check when your prepaid Bark credits expire, calculate your real cost per booked job, and see whether buying another credit pack is profitable.</p>
+        </div>
+        <div><a class="btn" href="https://talyami.github.io/n8n-invoice-extractor/tools/bark-credit-expiry-roi-calculator.html">Open Free Calculator</a></div>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <span class="badge">INDEPENDENT ARTIST ROYALTIES</span>
+          <h2 style="font-size:1.12rem;margin:6px 0 8px"><a href="https://talyami.github.io/n8n-invoice-extractor/tools/artificial-streaming-royalty-hold-calculator.html" style="color:var(--text)">Artificial-Streaming Royalty Hold & Undisputed Catalog Calculator</a></h2>
+          <p style="color:var(--muted);font-size:0.92rem;margin:0 0 14px">Separate clean catalog royalties from flagged tracks when a music distributor freezes payouts over artificial streaming alerts, and check per-track penalty exposure.</p>
+        </div>
+        <div><a class="btn" href="https://talyami.github.io/n8n-invoice-extractor/tools/artificial-streaming-royalty-hold-calculator.html">Open Free Calculator</a></div>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <span class="badge">ADOBE STOCK CONTRIBUTOR</span>
+          <h2 style="font-size:1.12rem;margin:6px 0 8px"><a href="https://talyami.github.io/n8n-invoice-extractor/tools/adobe-stock-suspension-evidence-checklist.html" style="color:var(--text)">Adobe Stock Irregular-Sales Suspension Evidence & Withheld Royalty Scorer</a></h2>
+          <p style="color:var(--muted);font-size:0.92rem;margin:0 0 14px">Score your evidence packet before appealing an Adobe Stock contributor account deactivation for suspicious activity or irregular sales.</p>
+        </div>
+        <div><a class="btn" href="https://talyami.github.io/n8n-invoice-extractor/tools/adobe-stock-suspension-evidence-checklist.html">Open Free Calculator</a></div>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <span class="badge">FREELANCE PRICING & CASH OS</span>
+          <h2 style="font-size:1.12rem;margin:6px 0 8px"><a href="https://talyami.github.io/n8n-invoice-extractor/tools/freelance-minimum-rate-calculator.html" style="color:var(--text)">Freelance Minimum Hourly, Day & Project Rate Calculator</a></h2>
+          <p style="color:var(--muted);font-size:0.92rem;margin:0 0 14px">Work back from your annual take-home income goal, taxes, overhead, weeks off, and weekly billable hours to calculate your minimum and recommended freelance rates.</p>
+        </div>
+        <div><a class="btn" href="https://talyami.github.io/n8n-invoice-extractor/tools/freelance-minimum-rate-calculator.html">Open Free Calculator</a></div>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <span class="badge">N8N WORKFLOW PACK & $150 SETUP</span>
+          <h2 style="font-size:1.12rem;margin:6px 0 8px"><a href="https://talyami.github.io/n8n-invoice-extractor/tools/n8n-setup.html" style="color:var(--text)">n8n AI Business Workflows: $9 DIY Pack (First 10 Buyers) or $150 Done-For-You Setup</a></h2>
+          <p style="color:var(--muted);font-size:0.92rem;margin:0 0 14px">Get all 5 native-node n8n AI business workflows for $9 (code FIRST10, first 10 buyers) or book a fixed-scope $150 installation wired to OpenAI, Groq, or local Ollama.</p>
+        </div>
+        <div><a class="btn" href="https://talyami.github.io/n8n-invoice-extractor/tools/n8n-setup.html">Open Free Calculator</a></div>
+      </div>
+    </div>
+
+    <div class="disclaimer">All calculators run 100% client-side in your browser (no form data leaves your device). Independent tools by SideHustle Kits; not legal advice and not affiliated with any third-party marketplace.</div>
+  </div>
+</body>
+</html>
