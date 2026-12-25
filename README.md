@@ -17,7 +17,7 @@ Includes a zero-dependency **CLI & browser static linter (11 rules)**, a **1-cli
 **Free browser tools (run locally in your browser, zero login):**
 - [n8n AI Workflow Linter, Provider Swapper & 5-Workflow Previews](https://talyami.github.io/n8n-invoice-extractor/)
 - [n8n LLM Cost Calculator (OpenAI vs. Groq vs. Local Ollama)](https://talyami.github.io/n8n-invoice-extractor/cost-calculator.html)
-- [Payout Hold, Marketplace Fee Audit & Freelance Rate Calculators](https://talyami.github.io/)
+- [Payout Hold, Marketplace Fee Audit & Freelance Rate Calculators](https://talyami.github.io/n8n-invoice-extractor/tools/)
 
 **Technical guides:**
 - [Switching n8n AI Workflows Between OpenAI, Groq, and Local/Docker Ollama](https://talyami.github.io/n8n-invoice-extractor/guides/n8n-ollama-docker-groq-openai.html)

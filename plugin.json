@@ -6,9 +6,9 @@
   "author": {
     "name": "SideHustle Kits",
     "email": "sidehustlerskits@gmail.com",
-    "url": "https://talyami.github.io/"
+    "url": "https://github.com/talyami/n8n-invoice-extractor"
   },
-  "homepage": "https://talyami.github.io/n8n-invoice-extractor/",
+  "homepage": "https://github.com/talyami/n8n-invoice-extractor",
   "repository": "https://github.com/talyami/n8n-invoice-extractor",
   "license": "MIT",
   "keywords": [

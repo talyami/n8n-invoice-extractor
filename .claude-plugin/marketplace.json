@@ -3,7 +3,7 @@
   "description": "Zero-dependency n8n workflow auditing, LLM provider swapping, and automation tools for Claude Code.",
   "owner": {
     "name": "SideHustle Kits",
-    "url": "https://talyami.github.io/"
+    "url": "https://talyami.github.io/n8n-invoice-extractor/"
   },
   "plugins": [
     {
