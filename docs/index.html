@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="n8n AI Workflow Linter &amp; LLM Provider Swapper" />
-  <meta property="og:description" content="Audit n8n workflow JSONs against 9 failure rules and switch between OpenAI, OpenRouter, Groq, native Ollama, and Docker Ollama in one click." />
+  <meta property="og:description" content="Audit n8n workflow JSONs against 11 failure rules and switch between OpenAI, OpenRouter, Groq, native Ollama, and Docker Ollama in one click." />
   <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/" />
   <style>
     :root {
@@ -381,12 +381,18 @@
     <header>
       <h1>n8n AI Workflow Linter &amp; LLM Provider Swapper</h1>
       <p class="sub">
-        Paste or drop any n8n workflow JSON to catch 9 silent production bugs (Set v3.4 field drops, duplicate Sheets appends, batch Code node crashes, missing timeouts, missing hosted auth, uncapped max_tokens, and leaked keys) and switch between OpenAI, OpenRouter, Groq, or local Ollama (native or Docker) in one click.
+        Paste or drop any n8n workflow JSON to catch 11 silent bugs (Set v3.4 field drops, duplicate Sheets appends, batch Code node crashes, EU comma-decimal corruption, unguarded JSON.parse, missing timeouts, missing hosted auth, uncapped max_tokens, and leaked keys) and switch between OpenAI, OpenRouter, Groq, or local Ollama (native or Docker) in one click.
       </p>
       <div class="badge-row">
         <span class="badge">100% Client-Side (Your JSON Never Leaves Your Browser)</span>
         <span class="badge">Zero Login</span>
-        <span class="badge">Native n8n v1.x Checks</span>
+        <span class="badge">11 Native n8n v1.x Checks</span>
+      </div>
+      <div class="toolbar" style="margin-top:14px; margin-bottom:0;">
+        <a class="btn-link primary" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/FIRST10" target="_blank" rel="noopener">Get All 5 n8n Workflows ($9, Code FIRST10 - First 10 Buyers)</a>
+        <a class="btn-link" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Free Invoice Extractor ZIP ($0)</a>
+        <a class="btn-link" href="tools/n8n-setup.html">$150 Fixed-Scope n8n Install</a>
+        <a class="btn-link" href="tools/">All Free Calculators</a>
       </div>
     </header>
 
@@ -492,9 +498,10 @@
         Zero npm dependencies (Node.js 20+). Connect <code>scripts/mcp-server.mjs</code> as a local stdio MCP server (<code>lint_n8n_workflow</code>, <code>swap_n8n_llm_provider</code>, <code>get_invoice_extractor_template</code>) or copy <code>skills/n8n-workflow-audit/SKILL.md</code> into your agent skills folder.
       </p>
       <div class="toolbar" style="margin-bottom:0;">
-        <a class="btn-link" href="https://github.com/talyami/n8n-invoice-extractor#use-as-an-mcp-server-claude-desktop-cursor-windsurf-claude-code" target="_blank" rel="noopener">MCP Server Config</a>
+        <a class="btn-link" href="https://github.com/talyami/n8n-invoice-extractor#use-as-an-mcp-server-claude-desktop-cursor-windsurf-claude-code-copilot" target="_blank" rel="noopener">MCP Server &amp; Plugin Config</a>
         <a class="btn-link" href="https://github.com/talyami/n8n-invoice-extractor/tree/main/skills/n8n-workflow-audit" target="_blank" rel="noopener">Agent Skill (SKILL.md)</a>
         <a class="btn-link" href="cost-calculator.html">n8n LLM Cost Calculator</a>
+        <a class="btn-link" href="tools/">Payout &amp; Rate Calculators</a>
         <a class="btn-link" href="guides/n8n-ollama-docker-groq-openai.html">Guide: OpenAI / Groq / Docker Ollama</a>
         <a class="btn-link" href="guides/4-bugs-gmail-invoice-n8n.html">Guide: 4 Silent n8n Invoice Bugs</a>
       </div>
@@ -504,23 +511,23 @@
       <div class="cta-card">
         <div>
           <h3>Free Gmail Invoice Extractor ($0)</h3>
-          <p>Download the clean, tested n8n workflow ZIP with the 17-column Google Sheets CSV template, dry-run Pin Data fixture, and Google OAuth setup notes.</p>
+          <p>Download the tested n8n workflow ZIP with the 17-column Google Sheets CSV template, dry-run Pin Data fixture, and Google OAuth setup notes.</p>
         </div>
         <a class="btn-link" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Get Free ZIP on Gumroad</a>
       </div>
       <div class="cta-card">
         <div>
-          <h3>Full 5-Workflow AI Ops Pack ($19 with LAUNCH10)</h3>
-          <p>Includes Invoice Extractor, AI Lead Scorer + Gmail Drafts, Support Inbox Triage (missing-KB guard), 1-to-4 Content Repurposer (claims_to_verify), and Daily 8 AM Briefing.</p>
+          <h3>Full 5-Workflow AI Ops Pack ($9, Code FIRST10)</h3>
+          <p>First 10 buyers get $20 off (normally $29). Includes Invoice Extractor, AI Lead Scorer + Gmail Drafts, KB-Guarded Support Triage, 1-to-4 Content Repurposer, and Daily 8 AM Briefing.</p>
         </div>
-        <a class="btn-link primary" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/LAUNCH10" target="_blank" rel="noopener">Get All 5 Workflows ($19)</a>
+        <a class="btn-link primary" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/FIRST10" target="_blank" rel="noopener">Get All 5 Workflows ($9)</a>
       </div>
       <div class="cta-card">
         <div>
           <h3>Custom n8n Setup for Your Team ($150 Flat)</h3>
           <p>Want one of these workflows installed on your n8n Cloud or Docker instance, wired to your credentials, and verified on real data? Fixed scope, no retainer.</p>
         </div>
-        <a class="btn-link" href="mailto:sidehustlerskits@gmail.com?subject=Fixed-Scope%20n8n%20Workflow%20Setup">Email sidehustlerskits@gmail.com</a>
+        <a class="btn-link" href="tools/n8n-setup.html">Scope Your $150 Install</a>
       </div>
     </section>
 
@@ -676,7 +683,7 @@
           typeVersion: 2,
           position: [720, 80],
           parameters: {
-            jsCode: "const items = $input.all();\nconst mails = $('Gmail Trigger (Invoices)').all();\nconst toNum = (v) => {\n  const n = Number(String(v ?? 0).replace(/[^0-9.-]/g, ''));\n  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;\n};\nreturn items.map((item, idx) => {\n  const rawContent = item.json.choices?.[0]?.message?.content || '{}';\n  const cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  let parsed = {};\n  try { parsed = JSON.parse(cleaned); } catch (e) { parsed = { vendor: 'PARSE_ERROR', summary: rawContent }; }\n  const mail = (mails[idx] || mails[0])?.json || {};\n  const subtotal = toNum(parsed.subtotal);\n  const tax = toNum(parsed.tax);\n  const total = toNum(parsed.total);\n  const hasNumbers = subtotal > 0 || tax > 0 || total > 0;\n  const mathDiff = hasNumbers ? Number((total - (subtotal + tax)).toFixed(2)) : 0;\n  const mathMismatch = hasNumbers && Math.abs(mathDiff) > 0.02;\n  return {\n    json: {\n      logged_at: new Date().toISOString(),\n      email_id: mail.id || '',\n      sender: mail.from?.text || '',\n      subject: mail.subject || '',\n      vendor: parsed.vendor || '',\n      invoice_number: parsed.invoice_number || '',\n      invoice_date: parsed.invoice_date || '',\n      due_date: parsed.due_date || '',\n      currency: parsed.currency || 'USD',\n      subtotal, tax, total,\n      math_mismatch: mathMismatch,\n      math_diff: mathDiff,\n      category: parsed.category || 'Uncategorized',\n      summary: parsed.summary || '',\n      usage_tokens: item.json.usage?.total_tokens ?? ''\n    }\n  };\n});"
+            jsCode: "const items = $input.all();\nconst mails = $('Gmail Trigger (Invoices)').all();\nconst toNum = (v) => {\n  if (typeof v === 'number') return Number.isFinite(v) ? Math.round(v * 100) / 100 : 0;\n  let s = String(v ?? '').trim().replace(/[^0-9.,-]/g, '');\n  if (!s) return 0;\n  const lastComma = s.lastIndexOf(',');\n  const lastDot = s.lastIndexOf('.');\n  if (lastComma > lastDot && /,\\d{1,2}$/.test(s)) {\n    s = s.replace(/\\./g, '').replace(',', '.');\n  } else {\n    s = s.replace(/,/g, '');\n  }\n  const n = Number(s);\n  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;\n};\nreturn items.map((item, idx) => {\n  const rawContent = item.json.choices?.[0]?.message?.content || '{}';\n  const cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  let parsed = {};\n  try { parsed = JSON.parse(cleaned); } catch (e) { parsed = { vendor: 'PARSE_ERROR', summary: rawContent }; }\n  const mail = (mails[idx] || mails[0])?.json || {};\n  const subtotal = toNum(parsed.subtotal);\n  const tax = toNum(parsed.tax);\n  const total = toNum(parsed.total);\n  const hasNumbers = subtotal !== 0 || tax !== 0 || total !== 0;\n  const mathDiff = hasNumbers ? Number((total - (subtotal + tax)).toFixed(2)) : 0;\n  const mathMismatch = !hasNumbers || Math.abs(mathDiff) > 0.02;\n  return {\n    json: {\n      logged_at: new Date().toISOString(),\n      email_id: mail.id || '',\n      sender: mail.from?.text || '',\n      subject: mail.subject || '',\n      vendor: parsed.vendor || '',\n      invoice_number: String(parsed.invoice_number ?? ''),\n      invoice_date: parsed.invoice_date || '',\n      due_date: parsed.due_date || '',\n      currency: parsed.currency || 'USD',\n      subtotal, tax, total,\n      math_mismatch: mathMismatch,\n      math_diff: mathDiff,\n      category: parsed.category || 'Uncategorized',\n      summary: parsed.summary || '',\n      usage_tokens: item.json.usage?.total_tokens ?? ''\n    }\n  };\n});"
           }
         },
         {
@@ -849,6 +856,24 @@
               node: node.name,
               message: "Code node uses $('Node').item inside a $input.all() batch script. Multi-item polls throw item-pairing errors in n8n.",
               fix: "Use const src = $('Node').all(); and index by loop position: (src[idx] || src[0])?.json."
+            });
+          }
+          if (/replace\(\/\[\^0-9\.-\]\/g/.test(code)) {
+            findings.push({
+              id: 'CODE_NAIVE_NUMBER_PARSE',
+              severity: 'warn',
+              node: node.name,
+              message: 'Code node strips commas via replace(/[^0-9.-]/g, ""), which turns EU decimal totals like "1.234,55" into 1.23455.',
+              fix: 'Detect trailing comma decimals (/,\\d{1,2}$/) before stripping thousand separators.'
+            });
+          }
+          if (/JSON\.parse\s*\(/.test(code) && !/\btry\s*\{/.test(code)) {
+            findings.push({
+              id: 'CODE_UNSAFE_JSON_PARSE',
+              severity: 'warn',
+              node: node.name,
+              message: 'Code node calls JSON.parse() without a try/catch block. One malformed LLM response will abort the whole batch.',
+              fix: 'Strip optional markdown fences and wrap JSON.parse() in try/catch with a fallback error object.'
             });
           }
         }
@@ -1174,7 +1199,7 @@
       const guardsHtml = wf.guardrails.map((g) => '<li>' + esc(g) + '</li>').join('');
       const actionHtml = wf.free
         ? '<button type="button" id="btnPreviewLoadClean">Load Into Linter Above</button> <a class="btn-link" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Free ZIP ($0)</a>'
-        : '<a class="btn-link primary" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/LAUNCH10" target="_blank" rel="noopener">Unlock All 5 Workflows ($19 with LAUNCH10)</a>';
+        : '<a class="btn-link primary" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/FIRST10" target="_blank" rel="noopener">Unlock All 5 Workflows ($9, Code FIRST10)</a>';
 
       wfBodyEl.innerHTML =
         '<div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">' + esc(wf.title) + '</div>' +

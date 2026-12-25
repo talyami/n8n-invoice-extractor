@@ -187,7 +187,7 @@ export function lintN8nWorkflow(workflow) {
       });
     }
 
-    // 8. Code node using .item inside $input.all() batch loops
+    // 8, 10, 11. Code node batch, locale decimal, and JSON.parse checks
     if (type === 'n8n-nodes-base.code') {
       const code = String(params.jsCode || '');
       if (code.includes('$input.all()') && /\$\([^)]+\)\.item\b/.test(code)) {
@@ -197,6 +197,24 @@ export function lintN8nWorkflow(workflow) {
           node: node.name,
           message: 'Code node uses $(\'Node\').item inside a $input.all() batch script. Multi-item polls throw item-pairing errors in n8n.',
           fix: 'Use const src = $(\'Node\').all(); and index by loop position: (src[idx] || src[0])?.json.',
+        });
+      }
+      if (/replace\(\/\[\^0-9\.-\]\/g/.test(code)) {
+        findings.push({
+          id: 'CODE_NAIVE_NUMBER_PARSE',
+          severity: 'warn',
+          node: node.name,
+          message: 'Code node strips commas via replace(/[^0-9.-]/g, ""), which turns EU decimal totals like "1.234,55" into 1.23455.',
+          fix: 'Detect trailing comma decimals (/,\d{1,2}$/) before stripping thousand separators.',
+        });
+      }
+      if (/JSON\.parse\s*\(/.test(code) && !/\btry\s*\{/.test(code)) {
+        findings.push({
+          id: 'CODE_UNSAFE_JSON_PARSE',
+          severity: 'warn',
+          node: node.name,
+          message: 'Code node calls JSON.parse() without a try/catch block. One malformed LLM response will abort the whole batch.',
+          fix: 'Strip optional markdown fences and wrap JSON.parse() in try/catch with a fallback error object.',
         });
       }
     }

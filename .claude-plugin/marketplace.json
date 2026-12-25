@@ -1,0 +1,15 @@
+{
+  "name": "sidehustle-kits",
+  "description": "Zero-dependency n8n workflow auditing, LLM provider swapping, and automation tools for Claude Code.",
+  "owner": {
+    "name": "SideHustle Kits",
+    "url": "https://talyami.github.io/"
+  },
+  "plugins": [
+    {
+      "name": "n8n-invoice-extractor",
+      "source": "./",
+      "description": "Audit n8n workflow JSONs against 11 rules and swap OpenAI, OpenRouter, Groq, or Ollama endpoints."
+    }
+  ]
+}

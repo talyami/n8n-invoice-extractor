@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "n8n-invoice-extractor",
+  "version": "1.5.0",
+  "description": "Audit n8n workflow JSON files against 11 failure rules (Set v3.x field drops, batch Code crashes, missing Sheets dedupe, EU decimal parsing, unguarded JSON.parse, missing timeouts/auth, leaked keys) and swap OpenAI, OpenRouter, Groq, or Ollama endpoints.",
+  "author": {
+    "name": "SideHustle Kits",
+    "email": "sidehustlerskits@gmail.com",
+    "url": "https://talyami.github.io/"
+  },
+  "homepage": "https://talyami.github.io/n8n-invoice-extractor/",
+  "repository": "https://github.com/talyami/n8n-invoice-extractor",
+  "license": "MIT",
+  "keywords": [
+    "n8n",
+    "workflow-linter",
+    "mcp",
+    "ollama",
+    "automation"
+  ]
+}
