@@ -127,13 +127,14 @@
   <div class="wrap">
     <nav>
       <a href="../">&larr; Live n8n Linter &amp; Provider Swapper</a>
+      <a href="../n8n-3-migration-checker.html">n8n 3.0 Migration Checker</a>
       <a href="./4-bugs-gmail-invoice-n8n.html">4 Silent n8n Invoice Bugs</a>
       <a href="https://github.com/talyami/n8n-invoice-extractor" target="_blank" rel="noopener">GitHub Repo (MIT)</a>
     </nav>
 
     <article>
       <h1>Switching n8n AI Workflows Between OpenAI, Groq, and Local Ollama Without Rewiring Nodes</h1>
-      <div class="meta">Updated December 23, 2026 &middot; Native n8n v1.x (<code>set v3.4</code>, <code>httpRequest v4.2</code>, <code>code v2</code>)</div>
+      <div class="meta">Updated December 27, 2026 &middot; Verified for n8n 2.x &amp; 3.0 (<code>set v3.4</code>, <code>httpRequest v4.2</code>, <code>code v2</code>)</div>
 
       <p>Most n8n AI tutorials tie your workflow to one vendor node. When you want to move from OpenAI to Groq for speed, or to local Ollama to stop paying per token, you end up replacing nodes and re-mapping expressions across the whole canvas.</p>
 
@@ -166,15 +167,16 @@ const mathMismatch = hasNumbers && Math.abs(mathDiff) > 0.02;</code></pre>
       <p>Logging <code>math_mismatch</code> and <code>math_diff</code> directly into Google Sheets makes bad extractions visible before month-end reconciliation.</p>
 
       <div class="card">
-        <h2 style="margin-top:0;">Free browser provider swapper, linter, and working JSON</h2>
-        <p>Test your own workflow JSON locally in your browser (zero uploads, zero login) or download the complete native-node Gmail Invoice Extractor workflow with 17-column CSV template and Pin Data dry-run fixture:</p>
+        <h2 style="margin-top:0;">Free browser provider swapper, n8n 3.0 checker, and working JSON</h2>
+        <p>Test your own workflow JSON locally in your browser (zero uploads, zero login) or download the complete n8n 2.x &amp; 3.0 verified Gmail Invoice Extractor workflow with 17-column CSV template and Pin Data dry-run fixture:</p>
         <div class="btn-row">
           <a class="btn primary" href="../">Open Browser Linter &amp; Swapper</a>
+          <a class="btn" href="../n8n-3-migration-checker.html">n8n 3.0 Migration Checker</a>
           <a class="btn" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Free Packaged ZIP ($0)</a>
           <a class="btn" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/FIRST10" target="_blank" rel="noopener">Full 5-Workflow Ops Pack ($9, Code FIRST10)</a>
         </div>
         <p style="margin-top:14px; margin-bottom:0; color:var(--muted); font-size:0.88rem;">
-          Need fixed-scope installation on n8n Cloud or Docker ($150 flat for single-workflow install, credential wiring, and test handoff)? Email <a href="mailto:sidehustlerskits@gmail.com" style="color:var(--accent);">sidehustlerskits@gmail.com</a>.
+          Need broken n8n 1.x / 2.x workflows migrated to n8n 3.0 or installed live on Cloud/Docker ($150 flat)? <a href="../tools/n8n-setup.html" style="color:var(--accent);">Scope your $150 migration or install</a>.
         </p>
       </div>
     </article>

@@ -1,8 +1,8 @@
 {
   "name": "n8n-invoice-extractor",
-  "displayName": "n8n Workflow Linter & LLM Provider Swapper",
-  "version": "1.5.0",
-  "description": "Zero-dependency n8n workflow JSON static linter (11 rules), OpenAI/OpenRouter/Groq/Ollama provider swapper, stdio MCP server, and Agent Skill.",
+  "displayName": "n8n 3.0 Workflow Linter, Migrator & LLM Provider Swapper",
+  "version": "1.6.0",
+  "description": "Zero-dependency n8n workflow JSON static linter (14 rules including n8n 3.0 breaking-change checks), deterministic n8n 3.0 node auto-migrator, OpenAI/OpenRouter/Groq/Ollama provider swapper, stdio MCP server, and Agent Skill.",
   "author": {
     "name": "SideHustle Kits",
     "email": "sidehustlerskits@gmail.com",
@@ -13,6 +13,7 @@
   "license": "MIT",
   "keywords": [
     "n8n",
+    "n8n-3.0",
     "workflow-linter",
     "mcp",
     "ollama",

@@ -50,14 +50,20 @@ try {
     clientInfo: { name: 'test-client', version: '1.0.0' },
   });
   assert.equal(init.result.serverInfo.name, 'n8n-workflow-linter-mcp');
+  assert.equal(init.result.serverInfo.version, '1.6.0');
   server.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
-  console.log('PASS MCP 1: initialize handshake OK.');
+  console.log('PASS MCP 1: initialize handshake OK (v1.6.0).');
 
   // 2. List tools
   const list = await rpc('tools/list');
   const names = list.result.tools.map((t) => t.name);
-  assert.deepEqual(names, ['lint_n8n_workflow', 'swap_n8n_llm_provider', 'get_invoice_extractor_template']);
-  console.log('PASS MCP 2: tools/list returned all 3 tools.');
+  assert.deepEqual(names, [
+    'lint_n8n_workflow',
+    'migrate_n8n_v3_workflow',
+    'swap_n8n_llm_provider',
+    'get_invoice_extractor_template',
+  ]);
+  console.log('PASS MCP 2: tools/list returned all 4 tools.');
 
   // 3. Lint clean workflow
   const cleanJson = fs.readFileSync(path.join(ROOT, 'workflows/gmail-invoice-extractor-to-sheets.json'), 'utf8');
@@ -67,10 +73,30 @@ try {
   });
   const cleanPayload = JSON.parse(lintClean.result.content[0].text);
   assert.equal(cleanPayload.passed, true);
+  assert.equal(cleanPayload.n8n_v3_ready, true);
   assert.equal(cleanPayload.findings.length, 0);
-  console.log('PASS MCP 3: lint_n8n_workflow passed clean workflow (0 findings).');
+  console.log('PASS MCP 3: lint_n8n_workflow passed clean workflow (0 findings, n8n_v3_ready=true).');
 
-  // 4. Swap provider to ollama-docker
+  // 4. Migrate legacy pre-3.0 workflow
+  const legacyWf = JSON.stringify({
+    name: 'Legacy Pre-3.0',
+    nodes: [
+      { name: 'Old Fn', type: 'n8n-nodes-base.function', typeVersion: 1, parameters: { functionCode: 'return items;' } },
+      { name: 'Old Cron', type: 'n8n-nodes-base.cron', typeVersion: 1, parameters: {} },
+    ],
+    connections: {},
+  });
+  const migRes = await rpc('tools/call', {
+    name: 'migrate_n8n_v3_workflow',
+    arguments: { workflow_json: legacyWf },
+  });
+  const migPayload = JSON.parse(migRes.result.content[0].text);
+  assert.equal(migPayload.migrated_count, 1);
+  assert.equal(migPayload.manual_blocker_count, 1);
+  assert.equal(migPayload.n8n_v3_ready, false);
+  console.log('PASS MCP 4: migrate_n8n_v3_workflow converted Function -> Code v2 and flagged Cron blocker.');
+
+  // 5. Swap provider to ollama-docker
   const swapRes = await rpc('tools/call', {
     name: 'swap_n8n_llm_provider',
     arguments: { workflow_json: cleanJson, provider: 'ollama-docker', model_override: 'qwen2.5:14b' },
@@ -79,9 +105,9 @@ try {
   assert.equal(swapPayload.changes, 2);
   assert.equal(swapPayload.provider.endpoint, 'http://host.docker.internal:11434/v1/chat/completions');
   assert.equal(swapPayload.provider.model, 'qwen2.5:14b');
-  console.log('PASS MCP 4: swap_n8n_llm_provider rewrote to ollama-docker.');
+  console.log('PASS MCP 5: swap_n8n_llm_provider rewrote to ollama-docker.');
 
-  // 5. Get pre-configured template
+  // 6. Get pre-configured template
   const tplRes = await rpc('tools/call', {
     name: 'get_invoice_extractor_template',
     arguments: { provider: 'groq' },
@@ -89,9 +115,9 @@ try {
   const tplPayload = JSON.parse(tplRes.result.content[0].text);
   assert.equal(tplPayload.provider.label, 'Groq');
   assert.ok(tplPayload.csv_header.includes('math_mismatch'));
-  console.log('PASS MCP 5: get_invoice_extractor_template returned Groq-configured workflow + 17-col CSV.');
+  console.log('PASS MCP 6: get_invoice_extractor_template returned Groq-configured workflow + 17-col CSV.');
 
-  console.log('\nAll 5 MCP stdio server tests passed.');
+  console.log('\nAll 6 MCP stdio server tests passed.');
 } finally {
   server.kill();
 }

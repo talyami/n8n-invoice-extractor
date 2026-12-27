@@ -1,6 +1,6 @@
 {
   "name": "sidehustle-kits",
-  "description": "Zero-dependency n8n workflow auditing, LLM provider swapping, and automation tools for Claude Code.",
+  "description": "Zero-dependency n8n 2.x & 3.0 workflow auditing, n8n 3.0 migration, and LLM provider swapping tools for Claude Code.",
   "owner": {
     "name": "SideHustle Kits",
     "url": "https://talyami.github.io/n8n-invoice-extractor/"
@@ -9,7 +9,7 @@
     {
       "name": "n8n-invoice-extractor",
       "source": "./",
-      "description": "Audit n8n workflow JSONs against 11 rules and swap OpenAI, OpenRouter, Groq, or Ollama endpoints."
+      "description": "Audit n8n workflow JSONs against 14 rules (including n8n 3.0 removed nodes), auto-migrate legacy Function/Binary nodes, and swap OpenAI, OpenRouter, Groq, or Ollama endpoints."
     }
   ]
 }

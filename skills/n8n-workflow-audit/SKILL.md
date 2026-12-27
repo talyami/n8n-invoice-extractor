@@ -1,11 +1,11 @@
 ---
 name: n8n-workflow-audit
-description: Audit exported n8n workflow JSON files for 11 silent bugs (Set v3.x field drops, batch Code node .item pairing crashes, missing Google Sheets dedupe, EU comma-decimal corruption, unguarded JSON.parse, missing HTTP timeouts, uncapped max_tokens, missing hosted auth, non-zero extraction temperature, LangChain lock-in, and leaked API keys) and swap OpenAI/OpenRouter/Groq/Ollama endpoints in one command.
+description: Audit exported n8n workflow JSON files for 14 failure modes (including n8n 3.0 removed legacy nodes, removed AI Agent v1 modes, Execute Sub-workflow file/URL sources, $evaluateExpression/$getPairedItem helpers, Set v3.x field drops, batch Code .item crashes, missing Google Sheets dedupe, EU comma-decimal corruption, unguarded JSON.parse, missing HTTP timeouts/max_tokens/auth, and leaked API keys), auto-convert deterministic n8n 3.0 nodes, and swap OpenAI/OpenRouter/Groq/Ollama endpoints in one command.
 ---
 
-# n8n Workflow Audit & LLM Provider Swapper Skill
+# n8n 3.0 Workflow Audit, Migration & LLM Provider Swapper Skill
 
-Use this skill whenever the user shares an exported n8n workflow `.json` file, asks why an n8n Gmail/Sheets/LLM workflow drops fields, corrupts invoice totals, or duplicates rows, or wants to switch an n8n workflow between OpenAI, OpenRouter, Groq, and local Ollama (native or Docker).
+Use this skill whenever the user shares an exported n8n workflow `.json` file, wants to check n8n 3.0 upgrade readiness (especially on n8n 3.5.0+ where `Settings > Migration Report` is hidden), asks why an n8n Gmail/Sheets/LLM workflow drops fields, corrupts invoice totals, or duplicates rows, or wants to switch an n8n workflow between OpenAI, OpenRouter, Groq, and local Ollama (native or Docker).
 
 ## Workflow
 
@@ -13,7 +13,10 @@ Use this skill whenever the user shares an exported n8n workflow `.json` file, a
    ```bash
    node scripts/linter.mjs path/to/workflow.json
    ```
-   The linter checks 11 concrete failure modes:
+   The linter checks 14 concrete failure modes:
+   - `N8N_V3_REMOVED_NODE`: Any of the 17+ legacy nodes deleted in n8n 3.0 (`Function`, `FunctionItem`, `Item Lists`, `Cron`, `Interval`, `Read/Write Binary File`, `Read PDF`, `HTML Extract`, `iCalendar`, `Convert to/from binary data`, `Workflow Trigger`, `AI Transform`, legacy `OpenAI`/`Assistant`/`Tool` nodes).
+   - `N8N_V3_REMOVED_MODE_OR_VERSION`: `AI Agent` v1 modes (`conversationalAgent`, `reActAgent`, `sqlAgent`, `openAiFunctionsAgent`, `planAndExecuteAgent`), `Execute Sub-workflow` `localFile`/`url` sources, and `Edit Image` v1/v1.1.
+   - `N8N_V3_REMOVED_EXPRESSION_HELPER`: `$evaluateExpression()` or `$getPairedItem()` deleted in n8n 3.0.
    - `HARDCODED_SECRET_LEAK`: OpenAI, OpenRouter, Groq, Anthropic, or raw Bearer tokens committed in JSON.
    - `SET_DROPS_TRIGGER_FIELDS`: `n8n-nodes-base.set` v3.x missing `includeOtherFields: true` when downstream nodes read `$json.<field>`.
    - `CODE_NODE_ITEM_IN_BATCH`: `$('Node').item` used inside an `$input.all()` batch script (throws on multi-item polls).
@@ -26,21 +29,17 @@ Use this skill whenever the user shares an exported n8n workflow `.json` file, a
    - `HTTP_MISSING_HOSTED_AUTH`: Hosted LLM API (`api.openai.com`, `openrouter.ai`, `api.groq.com`, `api.anthropic.com`) without Header Auth credentials.
    - `COMMUNITY_OR_LANGCHAIN_NODE`: Non-core or LangChain nodes that lock the workflow to a single provider or break across n8n upgrades.
 
-2. **Swap LLM providers cleanly without rewiring nodes:**
+2. **Auto-convert deterministic n8n 3.0 legacy nodes (`Function`, `FunctionItem`, `Workflow Trigger`, `Read/Write Binary File`):**
    ```bash
-   node scripts/linter.mjs path/to/workflow.json --swap ollama > ollama-workflow.json
+   node scripts/linter.mjs path/to/workflow.json --migrate-v3 > migrated-v3.json
+   ```
+
+3. **Swap LLM providers cleanly without rewiring nodes:**
+   ```bash
+   node scripts/linter.mjs path/to/workflow.json --swap ollama-docker > ollama-workflow.json
    # Supported presets: openai, openrouter, groq, ollama, ollama-docker
    ```
-   Use `ollama-docker` (`http://host.docker.internal:11434/v1/chat/completions`) whenever n8n runs inside Docker and Ollama runs on the host machine.
-
-3. **Apply minimal fixes and re-verify:**
-   - For `SET_DROPS_TRIGGER_FIELDS`, add `"includeOtherFields": true` on the Set node and reference upstream trigger nodes explicitly via `$('Trigger Name').item.json`.
-   - For `CODE_NODE_ITEM_IN_BATCH`, fetch upstream items once with `const src = $('Trigger Name').all();` and index by loop position `(src[idx] || src[0])?.json`.
-   - For `CODE_NAIVE_NUMBER_PARSE`, check `/,\d{1,2}$/` before stripping commas so `"1.234,55"` parses as `1234.55`.
-   - For `CODE_UNSAFE_JSON_PARSE`, strip markdown code fences and wrap `JSON.parse` in `try/catch`.
-   - For `SHEETS_APPEND_NO_DEDUPE`, switch to `operation: "appendOrUpdate"` with `matchingColumns: ["email_id"]` (or another stable unique ID).
-   - Re-run `node scripts/linter.mjs` until it prints `PASS: 0 issues found.`
 
 ## Optional MCP Server Mode
 
-You can also connect this repository directly as a local stdio MCP server (`node scripts/mcp-server.mjs`) exposing `lint_n8n_workflow`, `swap_n8n_llm_provider`, and `get_invoice_extractor_template`.
+Connect this repository as a local stdio MCP server (`node scripts/mcp-server.mjs`) exposing 4 tools: `lint_n8n_workflow`, `migrate_n8n_v3_workflow`, `swap_n8n_llm_provider`, and `get_invoice_extractor_template`.
