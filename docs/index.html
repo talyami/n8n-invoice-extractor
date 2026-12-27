@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>n8n AI Workflow Linter &amp; LLM Provider Swapper (Free Client-Side Tool)</title>
-  <meta name="description" content="Audit n8n workflow JSON files for Set v3.4 field drops, missing Sheets dedupe, uncapped max_tokens, missing timeouts, and leaked API keys. Swap between OpenAI, OpenRouter, Groq, and local Ollama in one click." />
+  <title>n8n 3.0 AI Workflow Linter, Migrator &amp; LLM Provider Swapper (Free Client-Side Tool)</title>
+  <meta name="description" content="Audit n8n 2.x and 3.0 workflow JSON files across 14 rules (n8n 3.0 removed legacy nodes, Set v3.4 field drops, missing Sheets dedupe, EU decimals, uncapped max_tokens, missing timeouts, and leaked API keys). Swap OpenAI, OpenRouter, Groq, and local Ollama in one click." />
   <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="n8n AI Workflow Linter &amp; LLM Provider Swapper" />
-  <meta property="og:description" content="Audit n8n workflow JSONs against 11 failure rules and switch between OpenAI, OpenRouter, Groq, native Ollama, and Docker Ollama in one click." />
+  <meta property="og:title" content="n8n 3.0 AI Workflow Linter, Migrator &amp; LLM Provider Swapper" />
+  <meta property="og:description" content="Audit n8n workflow JSONs against 14 failure rules (including n8n 3.0 breaking changes) and switch between OpenAI, OpenRouter, Groq, native Ollama, and Docker Ollama in one click." />
   <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/" />
   <style>
     :root {
@@ -379,19 +379,20 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>n8n AI Workflow Linter &amp; LLM Provider Swapper</h1>
+      <h1>n8n 3.0 AI Workflow Linter &amp; LLM Provider Swapper</h1>
       <p class="sub">
-        Paste or drop any n8n workflow JSON to catch 11 silent bugs (Set v3.4 field drops, duplicate Sheets appends, batch Code node crashes, EU comma-decimal corruption, unguarded JSON.parse, missing timeouts, missing hosted auth, uncapped max_tokens, and leaked keys) and switch between OpenAI, OpenRouter, Groq, or local Ollama (native or Docker) in one click.
+        Paste or drop any n8n workflow JSON to catch 14 failure modes (including all 17+ nodes removed in n8n 3.0, AI Agent v1 modes, Set v3.4 field drops, duplicate Sheets appends, batch Code crashes, EU comma-decimal corruption, unguarded JSON.parse, missing timeouts/auth/max_tokens, and leaked keys) and switch between OpenAI, OpenRouter, Groq, or local Ollama in one click.
       </p>
       <div class="badge-row">
         <span class="badge">100% Client-Side (Your JSON Never Leaves Your Browser)</span>
         <span class="badge">Zero Login</span>
-        <span class="badge">11 Native n8n v1.x Checks</span>
+        <span class="badge">14 Checks (n8n 2.x &amp; 3.0 Verified)</span>
       </div>
       <div class="toolbar" style="margin-top:14px; margin-bottom:0;">
-        <a class="btn-link primary" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/FIRST10" target="_blank" rel="noopener">Get All 5 n8n Workflows ($9, Code FIRST10 - First 10 Buyers)</a>
+        <a class="btn-link primary" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/FIRST10" target="_blank" rel="noopener">Get All 5 n8n 3.0 Workflows ($9, Code FIRST10 - First 10 Buyers)</a>
+        <a class="btn-link" href="n8n-3-migration-checker.html">n8n 3.0 Migration Checker</a>
         <a class="btn-link" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Free Invoice Extractor ZIP ($0)</a>
-        <a class="btn-link" href="tools/n8n-setup.html">$150 Fixed-Scope n8n Install</a>
+        <a class="btn-link" href="tools/n8n-setup.html">$150 n8n 3.0 Migration &amp; Install</a>
         <a class="btn-link" href="tools/">All Free Calculators</a>
       </div>
     </header>
@@ -495,9 +496,10 @@
     <section class="card" style="margin-top:18px;">
       <h2>6. Use Inside Claude Code, Cursor, Codex, or Claude Desktop (MCP Server, Agent Skill &amp; Guides)</h2>
       <p class="sub" style="margin-bottom:10px; max-width:none;">
-        Zero npm dependencies (Node.js 20+). Connect <code>scripts/mcp-server.mjs</code> as a local stdio MCP server (<code>lint_n8n_workflow</code>, <code>swap_n8n_llm_provider</code>, <code>get_invoice_extractor_template</code>) or copy <code>skills/n8n-workflow-audit/SKILL.md</code> into your agent skills folder.
+        Zero npm dependencies (Node.js 20+). Connect <code>scripts/mcp-server.mjs</code> as a local stdio MCP server (<code>lint_n8n_workflow</code>, <code>migrate_n8n_v3_workflow</code>, <code>swap_n8n_llm_provider</code>, <code>get_invoice_extractor_template</code>) or copy <code>skills/n8n-workflow-audit/SKILL.md</code> into your agent skills folder.
       </p>
       <div class="toolbar" style="margin-bottom:0;">
+        <a class="btn-link" href="n8n-3-migration-checker.html">n8n 3.0 Migration Checker</a>
         <a class="btn-link" href="https://github.com/talyami/n8n-invoice-extractor#use-as-an-mcp-server-claude-desktop-cursor-windsurf-claude-code-copilot" target="_blank" rel="noopener">MCP Server &amp; Plugin Config</a>
         <a class="btn-link" href="https://github.com/talyami/n8n-invoice-extractor/tree/main/skills/n8n-workflow-audit" target="_blank" rel="noopener">Agent Skill (SKILL.md)</a>
         <a class="btn-link" href="cost-calculator.html">n8n LLM Cost Calculator</a>
@@ -511,23 +513,23 @@
       <div class="cta-card">
         <div>
           <h3>Free Gmail Invoice Extractor ($0)</h3>
-          <p>Download the tested n8n workflow ZIP with the 17-column Google Sheets CSV template, dry-run Pin Data fixture, and Google OAuth setup notes.</p>
+          <p>Download the n8n 2.x &amp; 3.0 verified workflow ZIP with the 17-column Google Sheets CSV template, dry-run Pin Data fixture, and Google OAuth setup notes.</p>
         </div>
         <a class="btn-link" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Get Free ZIP on Gumroad</a>
       </div>
       <div class="cta-card">
         <div>
           <h3>Full 5-Workflow AI Ops Pack ($9, Code FIRST10)</h3>
-          <p>First 10 buyers get $20 off (normally $29). Includes Invoice Extractor, AI Lead Scorer + Gmail Drafts, KB-Guarded Support Triage, 1-to-4 Content Repurposer, and Daily 8 AM Briefing.</p>
+          <p>First 10 buyers get $20 off (normally $29). All 5 workflows verified on n8n 2.x &amp; 3.0 (zero removed nodes): Invoice Extractor, Lead Scorer, KB-Guarded Support Triage, Content Repurposer, and Daily Briefing.</p>
         </div>
         <a class="btn-link primary" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/FIRST10" target="_blank" rel="noopener">Get All 5 Workflows ($9)</a>
       </div>
       <div class="cta-card">
         <div>
-          <h3>Custom n8n Setup for Your Team ($150 Flat)</h3>
-          <p>Want one of these workflows installed on your n8n Cloud or Docker instance, wired to your credentials, and verified on real data? Fixed scope, no retainer.</p>
+          <h3>n8n 3.0 Migration or Live Setup ($150 Flat)</h3>
+          <p>Need up to 3 broken n8n 1.x / 2.x workflows migrated to n8n 3.0, or one of our workflows wired live on your n8n Cloud / Docker server? Fixed scope, no retainer.</p>
         </div>
-        <a class="btn-link" href="tools/n8n-setup.html">Scope Your $150 Install</a>
+        <a class="btn-link" href="tools/n8n-setup.html">Scope $150 Migration / Install</a>
       </div>
     </section>
 
@@ -719,6 +721,30 @@
       return names;
     }
 
+    const N8N_V3_REMOVED_NODES = {
+      'n8n-nodes-base.function': 'n8n-nodes-base.code (Code v2, Run Once for All Items)',
+      'n8n-nodes-base.functionItem': 'n8n-nodes-base.code (Code v2, Run Once for Each Item)',
+      'n8n-nodes-base.itemLists': 'Split Out, Aggregate, Sort, Limit, Remove Duplicates, or Summarize node',
+      'n8n-nodes-base.cron': 'n8n-nodes-base.scheduleTrigger (Schedule Trigger)',
+      'n8n-nodes-base.interval': 'n8n-nodes-base.scheduleTrigger (Schedule Trigger)',
+      'n8n-nodes-base.readBinaryFile': 'n8n-nodes-base.readWriteFile (Read/Write Files from Disk)',
+      'n8n-nodes-base.readBinaryFiles': 'n8n-nodes-base.readWriteFile (Read/Write Files from Disk)',
+      'n8n-nodes-base.writeBinaryFile': 'n8n-nodes-base.readWriteFile (Read/Write Files from Disk)',
+      'n8n-nodes-base.readPDF': 'n8n-nodes-base.extractFromFile (Extract From PDF)',
+      'n8n-nodes-base.htmlExtract': 'n8n-nodes-base.html (Extract HTML Content)',
+      'n8n-nodes-base.iCalendar': 'n8n-nodes-base.convertToFile (Convert to ICS)',
+      'n8n-nodes-base.moveBinaryData': 'n8n-nodes-base.convertToFile or n8n-nodes-base.extractFromFile',
+      'n8n-nodes-base.workflowTrigger': 'n8n-nodes-base.n8nTrigger (n8n Trigger)',
+      'n8n-nodes-base.aiTransform': 'n8n-nodes-base.code (AI Transform cannot execute on n8n 3.0)',
+      'n8n-nodes-base.openAi': 'n8n-nodes-base.httpRequest (/v1/chat/completions) or current OpenAI node',
+      '@n8n/n8n-nodes-langchain.openAiAssistant': 'Current OpenAI node or native n8n-nodes-base.httpRequest',
+      '@n8n/n8n-nodes-langchain.lmOpenAi': '@n8n/n8n-nodes-langchain.lmChatOpenAi or native httpRequest',
+      '@n8n/n8n-nodes-langchain.toolHttpRequest': 'n8n-nodes-base.httpRequest connected to Tool input',
+      '@n8n/n8n-nodes-langchain.manualChatTrigger': '@n8n/n8n-nodes-langchain.chatTrigger',
+      '@n8n/n8n-nodes-langchain.memoryChatRetriever': 'Chat Memory Manager node'
+    };
+    const REMOVED_V3_AGENT_MODES = new Set(['conversationalAgent', 'reActAgent', 'sqlAgent', 'openAiFunctionsAgent', 'planAndExecuteAgent']);
+
     function lintN8nWorkflow(workflow) {
       const findings = [];
       if (!workflow || !Array.isArray(workflow.nodes)) {
@@ -748,8 +774,55 @@
 
       for (const node of workflow.nodes) {
         const type = String(node.type || '');
+        const version = Number(node.typeVersion || 1);
         const params = node.parameters || {};
         const paramsStr = JSON.stringify(params);
+
+        if (Object.prototype.hasOwnProperty.call(N8N_V3_REMOVED_NODES, type)) {
+          findings.push({
+            id: 'N8N_V3_REMOVED_NODE',
+            severity: 'error',
+            node: node.name,
+            message: 'Node "' + type + '" was removed in n8n 3.0 and prevents workflow activation/execution.',
+            fix: 'Replace with ' + N8N_V3_REMOVED_NODES[type] + ' (or open n8n-3-migration-checker.html to auto-convert).'
+          });
+        }
+        if (type === '@n8n/n8n-nodes-langchain.agent' && (version < 2 || REMOVED_V3_AGENT_MODES.has(String(params.agent || '')))) {
+          findings.push({
+            id: 'N8N_V3_REMOVED_MODE_OR_VERSION',
+            severity: 'error',
+            node: node.name,
+            message: 'AI Agent v' + version + ' uses a v1 agent mode removed in n8n 3.0.',
+            fix: 'Migrate to Tools Agent (v2+) or native n8n-nodes-base.httpRequest.'
+          });
+        }
+        if (type === 'n8n-nodes-base.executeWorkflow' && (params.source === 'localFile' || params.source === 'url')) {
+          findings.push({
+            id: 'N8N_V3_REMOVED_MODE_OR_VERSION',
+            severity: 'error',
+            node: node.name,
+            message: 'Execute Sub-workflow source="' + params.source + '" was removed in n8n 3.0.',
+            fix: 'Switch Source to "database" or inline "parameter".'
+          });
+        }
+        if (type === 'n8n-nodes-base.editImage' && version < 2) {
+          findings.push({
+            id: 'N8N_V3_REMOVED_MODE_OR_VERSION',
+            severity: 'error',
+            node: node.name,
+            message: 'Edit Image v' + version + ' was removed in n8n 3.0.',
+            fix: 'Upgrade Edit Image node to v2.'
+          });
+        }
+        if (/\$evaluateExpression\s*\(|\$getPairedItem\s*\(/.test(paramsStr)) {
+          findings.push({
+            id: 'N8N_V3_REMOVED_EXPRESSION_HELPER',
+            severity: 'error',
+            node: node.name,
+            message: 'Uses $evaluateExpression() or $getPairedItem(), both removed in n8n 3.0.',
+            fix: "Replace with explicit JS logic or $('Node').all() batch indexing."
+          });
+        }
 
         if (type === 'n8n-nodes-base.set' && Number(node.typeVersion || 1) >= 3 && params.includeOtherFields !== true) {
           const assignedNames = new Set((params.assignments?.assignments || []).map((a) => a.name));
@@ -954,7 +1027,7 @@
         '<span class="pill ' + (warnCount ? 'warn' : 'ok') + '">' + warnCount + ' warnings</span>';
 
       if (findings.length === 0) {
-        findingsList.innerHTML = '<div class="finding pass"><div class="finding-head"><span>ALL 9 CHECKS PASSED</span></div><div>No Set field drops, batch pairing bugs, missing Sheets dedupe, missing timeouts, missing hosted auth, uncapped max_tokens, or leaked secrets found.</div></div>';
+        findingsList.innerHTML = '<div class="finding pass"><div class="finding-head"><span>ALL 14 CHECKS PASSED (N8N 2.X &amp; 3.0 READY)</span></div><div>Zero removed n8n 3.0 nodes/helpers, Set field drops, batch pairing bugs, EU decimal corruption, missing Sheets dedupe, missing timeouts/auth, uncapped max_tokens, or leaked secrets found.</div></div>';
         return;
       }
 

@@ -3,27 +3,42 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { lintN8nWorkflow, swapLlmProvider, PROVIDERS } from './linter.mjs';
+import { lintN8nWorkflow, swapLlmProvider, migrateN8nV3, PROVIDERS } from './linter.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
 const SERVER_INFO = {
   name: 'n8n-workflow-linter-mcp',
-  version: '1.2.0',
+  version: '1.6.0',
 };
 
 const TOOLS = [
   {
     name: 'lint_n8n_workflow',
     description:
-      'Audit an n8n workflow JSON against 9 production rules: Set v3.x field drops, batch Code node .item pairing crashes, Google Sheets append duplicates, missing HTTP timeouts, uncapped max_tokens, non-zero extraction temperature, missing hosted API auth, non-core community/LangChain node lock-in, and hardcoded API keys.',
+      'Audit an n8n workflow JSON against 14 rules covering n8n 3.0 breaking changes (17+ removed legacy nodes, removed AI Agent v1 modes, Execute Sub-workflow file/URL sources, $evaluateExpression/$getPairedItem helpers) plus runtime bugs (Set v3.x field drops, batch Code .item crashes, EU decimal corruption, unguarded JSON.parse, Google Sheets duplicate appends, missing HTTP timeouts/max_tokens/auth, and hardcoded API keys).',
     inputSchema: {
       type: 'object',
       properties: {
         workflow_json: {
           type: 'string',
           description: 'The exported n8n workflow JSON as a string.',
+        },
+      },
+      required: ['workflow_json'],
+    },
+  },
+  {
+    name: 'migrate_n8n_v3_workflow',
+    description:
+      'Auto-convert deterministic legacy nodes removed in n8n 3.0 (Function, FunctionItem, Workflow Trigger, Read/Write Binary File) to their n8n 3.0 replacements (Code v2, n8n Trigger, Read/Write Files from Disk) and return remaining manual migration blockers (Item Lists, AI Transform, AI Agent v1, Cron, Execute Sub-workflow file/URL).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        workflow_json: {
+          type: 'string',
+          description: 'The exported n8n 1.x or 2.x workflow JSON as a string.',
         },
       },
       required: ['workflow_json'],
@@ -56,7 +71,7 @@ const TOOLS = [
   {
     name: 'get_invoice_extractor_template',
     description:
-      'Return the tested, native-node Gmail Invoice Extractor to Google Sheets n8n workflow JSON (with email_id upsert dedupe and subtotal + tax = total validation), optionally pre-configured for a chosen LLM provider, plus the matching 17-column CSV header.',
+      'Return the n8n 2.x & 3.0 verified Gmail Invoice Extractor to Google Sheets workflow JSON (with email_id upsert dedupe and subtotal + tax = total validation across US and EU decimals), optionally pre-configured for a chosen LLM provider, plus the matching 17-column CSV header.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -90,15 +105,52 @@ function handleToolCall(name, args = {}) {
       };
     }
     const findings = lintN8nWorkflow(wf);
+    const v3Blockers = findings.filter((f) => f.id.startsWith('N8N_V3_'));
     const summary = {
       passed: findings.length === 0,
+      n8n_v3_ready: v3Blockers.length === 0,
       node_count: Array.isArray(wf?.nodes) ? wf.nodes.length : 0,
       error_count: findings.filter((f) => f.severity === 'error').length,
       warning_count: findings.filter((f) => f.severity === 'warn').length,
+      n8n_v3_blocker_count: v3Blockers.length,
       findings,
     };
     return {
       content: [{ type: 'text', text: JSON.stringify(summary, null, 2) }],
+    };
+  }
+
+  if (name === 'migrate_n8n_v3_workflow') {
+    let wf;
+    try {
+      wf = typeof args.workflow_json === 'string' ? JSON.parse(args.workflow_json) : args.workflow_json;
+    } catch (err) {
+      return {
+        isError: true,
+        content: [{ type: 'text', text: `Invalid JSON: ${err.message}` }],
+      };
+    }
+    const res = migrateN8nV3(wf);
+    const remainingFindings = lintN8nWorkflow(res.workflow);
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(
+            {
+              migrated_count: res.migrated_count,
+              migrated: res.migrated,
+              manual_blocker_count: res.manual_blocker_count,
+              manual_blockers: res.manual_blockers,
+              n8n_v3_ready: remainingFindings.filter((f) => f.id.startsWith('N8N_V3_')).length === 0,
+              remaining_findings: remainingFindings,
+              workflow: res.workflow,
+            },
+            null,
+            2,
+          ),
+        },
+      ],
     };
   }
 
@@ -204,7 +256,7 @@ function handleMessage(msg) {
         id,
         result: {
           isError: true,
-          content: [{ type: 'text', text: String(err?.message || err) }],
+          content: [{ type: 'text', text: err.message || String(err) }],
         },
       });
     }
@@ -218,7 +270,7 @@ function handleMessage(msg) {
   });
 }
 
-const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+const rl = readline.createInterface({ input: process.stdin, terminal: false });
 rl.on('line', (line) => {
   const trimmed = line.trim();
   if (!trimmed) return;

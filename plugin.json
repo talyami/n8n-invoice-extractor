@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "n8n-invoice-extractor",
-  "version": "1.5.0",
-  "description": "Audit n8n workflow JSON files against 11 failure rules (Set v3.x field drops, batch Code crashes, missing Sheets dedupe, EU decimal parsing, unguarded JSON.parse, missing timeouts/auth, leaked keys) and swap OpenAI, OpenRouter, Groq, or Ollama endpoints.",
+  "version": "1.6.0",
+  "description": "Audit n8n workflow JSON files against 14 rules (including n8n 3.0 removed legacy nodes/modes/helpers, Set v3.x field drops, batch Code crashes, missing Sheets dedupe, EU decimal parsing, unguarded JSON.parse, missing timeouts/auth, and leaked keys), auto-migrate deterministic n8n 3.0 nodes, and swap OpenAI, OpenRouter, Groq, or Ollama endpoints.",
   "author": {
     "name": "SideHustle Kits",
     "email": "sidehustlerskits@gmail.com",
@@ -13,6 +13,7 @@
   "license": "MIT",
   "keywords": [
     "n8n",
+    "n8n-3.0",
     "workflow-linter",
     "mcp",
     "ollama",

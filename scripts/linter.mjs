@@ -28,12 +28,103 @@ export const PROVIDERS = {
     notes: 'Runs locally with $0 token fees. Use Local Ollama (Docker) if n8n runs inside Docker.',
   },
   'ollama-docker': {
-    label: 'Local Ollama — Docker ($0)',
+    label: 'Local Ollama - Docker ($0)',
     endpoint: 'http://host.docker.internal:11434/v1/chat/completions',
     model: 'qwen2.5:7b',
     notes: 'Use this when n8n runs in Docker and Ollama runs on the host machine ($0 token fees).',
   },
 };
+
+export const N8N_V3_REMOVED_NODES = {
+  'n8n-nodes-base.function': {
+    replacement: 'n8n-nodes-base.code (Code v2, Run Once for All Items)',
+    autoMigratable: true,
+  },
+  'n8n-nodes-base.functionItem': {
+    replacement: 'n8n-nodes-base.code (Code v2, Run Once for Each Item)',
+    autoMigratable: true,
+  },
+  'n8n-nodes-base.itemLists': {
+    replacement: 'Split Out, Aggregate, Sort, Limit, Remove Duplicates, or Summarize node',
+    autoMigratable: false,
+  },
+  'n8n-nodes-base.cron': {
+    replacement: 'n8n-nodes-base.scheduleTrigger (Schedule Trigger)',
+    autoMigratable: false,
+  },
+  'n8n-nodes-base.interval': {
+    replacement: 'n8n-nodes-base.scheduleTrigger (Schedule Trigger)',
+    autoMigratable: false,
+  },
+  'n8n-nodes-base.readBinaryFile': {
+    replacement: 'n8n-nodes-base.readWriteFile (Read/Write Files from Disk, operation: read)',
+    autoMigratable: true,
+  },
+  'n8n-nodes-base.readBinaryFiles': {
+    replacement: 'n8n-nodes-base.readWriteFile (Read/Write Files from Disk, operation: read)',
+    autoMigratable: true,
+  },
+  'n8n-nodes-base.writeBinaryFile': {
+    replacement: 'n8n-nodes-base.readWriteFile (Read/Write Files from Disk, operation: write)',
+    autoMigratable: true,
+  },
+  'n8n-nodes-base.readPDF': {
+    replacement: 'n8n-nodes-base.extractFromFile (Extract from File, operation: pdf)',
+    autoMigratable: false,
+  },
+  'n8n-nodes-base.htmlExtract': {
+    replacement: 'n8n-nodes-base.html (HTML node, operation: extractHtmlContent)',
+    autoMigratable: false,
+  },
+  'n8n-nodes-base.iCalendar': {
+    replacement: 'n8n-nodes-base.convertToFile (Convert to File, operation: iCal)',
+    autoMigratable: false,
+  },
+  'n8n-nodes-base.moveBinaryData': {
+    replacement: 'n8n-nodes-base.convertToFile or n8n-nodes-base.extractFromFile',
+    autoMigratable: false,
+  },
+  'n8n-nodes-base.workflowTrigger': {
+    replacement: 'n8n-nodes-base.n8nTrigger (n8n Trigger)',
+    autoMigratable: true,
+  },
+  'n8n-nodes-base.aiTransform': {
+    replacement: 'n8n-nodes-base.code (AI Transform cannot execute on n8n 3.0)',
+    autoMigratable: false,
+  },
+  'n8n-nodes-base.openAi': {
+    replacement: 'n8n-nodes-base.httpRequest (/v1/chat/completions) or current OpenAI node',
+    autoMigratable: false,
+  },
+  '@n8n/n8n-nodes-langchain.openAiAssistant': {
+    replacement: 'Current OpenAI node or native n8n-nodes-base.httpRequest',
+    autoMigratable: false,
+  },
+  '@n8n/n8n-nodes-langchain.lmOpenAi': {
+    replacement: '@n8n/n8n-nodes-langchain.lmChatOpenAi (OpenAI Chat Model) or native httpRequest',
+    autoMigratable: false,
+  },
+  '@n8n/n8n-nodes-langchain.toolHttpRequest': {
+    replacement: 'n8n-nodes-base.httpRequest connected to Tool input, or direct httpRequest',
+    autoMigratable: false,
+  },
+  '@n8n/n8n-nodes-langchain.manualChatTrigger': {
+    replacement: '@n8n/n8n-nodes-langchain.chatTrigger (Chat Trigger)',
+    autoMigratable: false,
+  },
+  '@n8n/n8n-nodes-langchain.memoryChatRetriever': {
+    replacement: 'Chat Memory Manager node or Chat Trigger session loading',
+    autoMigratable: false,
+  },
+};
+
+const REMOVED_V3_AGENT_MODES = new Set([
+  'conversationalAgent',
+  'reActAgent',
+  'sqlAgent',
+  'openAiFunctionsAgent',
+  'planAndExecuteAgent',
+]);
 
 const SECRET_PATTERNS = [
   { name: 'OpenAI key', re: /\bsk-[A-Za-z0-9_-]{20,}\b/ },
@@ -62,7 +153,7 @@ export function lintN8nWorkflow(workflow) {
       severity: 'error',
       node: 'Workflow Root',
       message: 'Missing top-level "nodes" array. Export a valid n8n workflow JSON file.',
-      fix: 'In n8n, open the workflow menu and choose Download.',
+      fix: 'In n8n, open the workflow menu and choose Download / Export JSON.',
     }];
   }
 
@@ -84,11 +175,67 @@ export function lintN8nWorkflow(workflow) {
 
   for (const node of workflow.nodes) {
     const type = String(node.type || '');
+    const version = Number(node.typeVersion || 1);
     const params = node.parameters || {};
     const paramsStr = JSON.stringify(params);
 
+    // 12. n8n 3.0 removed legacy nodes (fatal on n8n 3.0 startup / execution)
+    if (Object.prototype.hasOwnProperty.call(N8N_V3_REMOVED_NODES, type)) {
+      const info = N8N_V3_REMOVED_NODES[type];
+      findings.push({
+        id: 'N8N_V3_REMOVED_NODE',
+        severity: 'error',
+        node: node.name,
+        message: `Node type "${type}" was removed in n8n 3.0. Workflows containing it fail to activate or execute on n8n 3.x.`,
+        fix: `Replace with ${info.replacement}${info.autoMigratable ? ' (or run --migrate-v3 to convert automatically).' : '.'}`,
+      });
+    }
+
+    // 13. n8n 3.0 removed modes and older node versions (AI Agent v1, Execute Sub-workflow file/URL, Edit Image v1)
+    if (type === '@n8n/n8n-nodes-langchain.agent') {
+      const agentMode = String(params.agent || '');
+      if (version < 2 || (agentMode && REMOVED_V3_AGENT_MODES.has(agentMode))) {
+        findings.push({
+          id: 'N8N_V3_REMOVED_MODE_OR_VERSION',
+          severity: 'error',
+          node: node.name,
+          message: `AI Agent node (v${version}${agentMode ? `, mode="${agentMode}"` : ''}) uses a v1 agent mode removed in n8n 3.0.`,
+          fix: 'Migrate to AI Agent v2+ (Tools Agent) or replace with a native n8n-nodes-base.httpRequest node.',
+        });
+      }
+    }
+    if (type === 'n8n-nodes-base.executeWorkflow' && (params.source === 'localFile' || params.source === 'url')) {
+      findings.push({
+        id: 'N8N_V3_REMOVED_MODE_OR_VERSION',
+        severity: 'error',
+        node: node.name,
+        message: `Execute Sub-workflow source="${params.source}" was removed in n8n 3.0 and throws at runtime.`,
+        fix: 'Switch Execute Sub-workflow Source to "database" (by workflow ID) or "parameter" (inline JSON).',
+      });
+    }
+    if (type === 'n8n-nodes-base.editImage' && version < 2) {
+      findings.push({
+        id: 'N8N_V3_REMOVED_MODE_OR_VERSION',
+        severity: 'error',
+        node: node.name,
+        message: `Edit Image node v${version} was removed in n8n 3.0.`,
+        fix: 'Upgrade the Edit Image node to version 2 and re-test blur/text settings.',
+      });
+    }
+
+    // 14. n8n 3.0 removed expression helpers ($evaluateExpression, $getPairedItem)
+    if (/\$evaluateExpression\s*\(|\$getPairedItem\s*\(/.test(paramsStr)) {
+      findings.push({
+        id: 'N8N_V3_REMOVED_EXPRESSION_HELPER',
+        severity: 'error',
+        node: node.name,
+        message: 'Uses $evaluateExpression() or $getPairedItem(), both of which were removed in n8n 3.0.',
+        fix: "Replace with explicit JavaScript logic or $('Node Name').all() indexed by item position.",
+      });
+    }
+
     // 2. Set v3.x drops upstream trigger fields unless includeOtherFields is true
-    if (type === 'n8n-nodes-base.set' && Number(node.typeVersion || 1) >= 3 && params.includeOtherFields !== true) {
+    if (type === 'n8n-nodes-base.set' && version >= 3 && params.includeOtherFields !== true) {
       const assignedNames = new Set((params.assignments?.assignments || []).map((a) => a.name));
       for (const nextName of getDownstreamNodes(workflow, node.name)) {
         const nextNode = nodesByName.get(nextName);
@@ -188,8 +335,8 @@ export function lintN8nWorkflow(workflow) {
     }
 
     // 8, 10, 11. Code node batch, locale decimal, and JSON.parse checks
-    if (type === 'n8n-nodes-base.code') {
-      const code = String(params.jsCode || '');
+    if (type === 'n8n-nodes-base.code' || type === 'n8n-nodes-base.function' || type === 'n8n-nodes-base.functionItem') {
+      const code = String(params.jsCode || params.functionCode || '');
       if (code.includes('$input.all()') && /\$\([^)]+\)\.item\b/.test(code)) {
         findings.push({
           id: 'CODE_NODE_ITEM_IN_BATCH',
@@ -221,6 +368,112 @@ export function lintN8nWorkflow(workflow) {
   }
 
   return findings;
+}
+
+export function migrateN8nV3(workflow) {
+  if (!workflow || !Array.isArray(workflow.nodes)) {
+    throw new Error('Invalid n8n workflow JSON: missing top-level "nodes" array.');
+  }
+  const cloned = JSON.parse(JSON.stringify(workflow));
+  const migrated = [];
+  const manualBlockers = [];
+
+  for (const node of cloned.nodes) {
+    const type = String(node.type || '');
+    const version = Number(node.typeVersion || 1);
+    const params = node.parameters || {};
+
+    if (type === 'n8n-nodes-base.function') {
+      const legacyCode = String(params.functionCode || '');
+      node.type = 'n8n-nodes-base.code';
+      node.typeVersion = 2;
+      node.parameters = {
+        mode: 'runOnceForAllItems',
+        jsCode: legacyCode.replace(/\bitems\b/g, '$input.all()'),
+      };
+      migrated.push({ node: node.name, from: type, to: 'n8n-nodes-base.code (v2, runOnceForAllItems)' });
+      continue;
+    }
+
+    if (type === 'n8n-nodes-base.functionItem') {
+      const legacyCode = String(params.functionCode || '');
+      node.type = 'n8n-nodes-base.code';
+      node.typeVersion = 2;
+      node.parameters = {
+        mode: 'runOnceForEachItem',
+        jsCode: legacyCode,
+      };
+      migrated.push({ node: node.name, from: type, to: 'n8n-nodes-base.code (v2, runOnceForEachItem)' });
+      continue;
+    }
+
+    if (type === 'n8n-nodes-base.workflowTrigger') {
+      node.type = 'n8n-nodes-base.n8nTrigger';
+      node.typeVersion = 1;
+      node.parameters = { events: params.events || ['activate', 'update'] };
+      migrated.push({ node: node.name, from: type, to: 'n8n-nodes-base.n8nTrigger (v1)' });
+      continue;
+    }
+
+    if (type === 'n8n-nodes-base.readBinaryFile' || type === 'n8n-nodes-base.readBinaryFiles') {
+      const selector = params.filePath || params.fileSelector || '';
+      const prop = params.dataPropertyName || 'data';
+      node.type = 'n8n-nodes-base.readWriteFile';
+      node.typeVersion = 1;
+      node.parameters = {
+        operation: 'read',
+        fileSelector: selector,
+        options: { dataPropertyName: prop },
+      };
+      migrated.push({ node: node.name, from: type, to: 'n8n-nodes-base.readWriteFile (v1, read)' });
+      continue;
+    }
+
+    if (type === 'n8n-nodes-base.writeBinaryFile') {
+      const fileName = params.fileName || '';
+      const prop = params.dataPropertyName || 'data';
+      node.type = 'n8n-nodes-base.readWriteFile';
+      node.typeVersion = 1;
+      node.parameters = {
+        operation: 'write',
+        fileName,
+        dataPropertyName: prop,
+        options: {},
+      };
+      migrated.push({ node: node.name, from: type, to: 'n8n-nodes-base.readWriteFile (v1, write)' });
+      continue;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(N8N_V3_REMOVED_NODES, type)) {
+      manualBlockers.push({
+        node: node.name,
+        reason: `Removed node "${type}" requires manual mapping to ${N8N_V3_REMOVED_NODES[type].replacement}.`,
+      });
+    } else if (type === '@n8n/n8n-nodes-langchain.agent' && (version < 2 || REMOVED_V3_AGENT_MODES.has(String(params.agent || '')))) {
+      manualBlockers.push({
+        node: node.name,
+        reason: `AI Agent v${version} (${params.agent || 'legacy mode'}) must be rebuilt as Tools Agent (v2+) or native httpRequest.`,
+      });
+    } else if (type === 'n8n-nodes-base.executeWorkflow' && (params.source === 'localFile' || params.source === 'url')) {
+      manualBlockers.push({
+        node: node.name,
+        reason: `Execute Sub-workflow source="${params.source}" must be changed to "database" or "parameter".`,
+      });
+    } else if (type === 'n8n-nodes-base.editImage' && version < 2) {
+      manualBlockers.push({
+        node: node.name,
+        reason: `Edit Image v${version} must be upgraded to v2 and re-verified.`,
+      });
+    }
+  }
+
+  return {
+    workflow: cloned,
+    migrated_count: migrated.length,
+    migrated,
+    manual_blocker_count: manualBlockers.length,
+    manual_blockers: manualBlockers,
+  };
 }
 
 export function swapLlmProvider(workflow, providerKey, modelOverride) {
@@ -266,10 +519,15 @@ export function swapLlmProvider(workflow, providerKey, modelOverride) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const file = process.argv[2];
   if (!file) {
-    console.error('Usage: node scripts/linter.mjs <workflow.json> [--swap openai|openrouter|groq|ollama|ollama-docker]');
+    console.error('Usage: node scripts/linter.mjs <workflow.json> [--swap openai|openrouter|groq|ollama|ollama-docker] [--migrate-v3]');
     process.exit(2);
   }
   const wf = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (process.argv.includes('--migrate-v3')) {
+    const res = migrateN8nV3(wf);
+    process.stdout.write(JSON.stringify(res.workflow, null, 2) + '\n');
+    process.exit(0);
+  }
   const swapIdx = process.argv.indexOf('--swap');
   if (swapIdx !== -1 && process.argv[swapIdx + 1]) {
     const res = swapLlmProvider(wf, process.argv[swapIdx + 1]);

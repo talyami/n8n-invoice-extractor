@@ -1,6 +1,6 @@
-# Free Payout Hold, Marketplace Fee Audit, Freelance Rate & n8n Calculators
+# Free Payout Hold, Marketplace Fee Audit, Freelance Rate & n8n 3.0 Calculators
 
-Client-side browser calculators (zero signup, zero tracking cookies, 100% local in-browser math) paired with optional instant-download appeal ledgers, spreadsheet workbooks, and native-node n8n workflows:
+Client-side browser calculators (zero signup, zero tracking cookies, 100% local in-browser math) paired with optional instant-download appeal ledgers, spreadsheet workbooks, and n8n 2.x & 3.0 verified workflows:
 
 | Niche / Problem | Free Browser Calculator | Companion Workbook / Pack |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Client-side browser calculators (zero signup, zero tracking cookies, 100% local 
 | **Music Distributor Artificial-Streaming Holds** | [Artificial-Streaming Royalty Hold & Clean Catalog Calculator](https://talyami.github.io/n8n-invoice-extractor/tools/artificial-streaming-royalty-hold-calculator.html) | [Artificial-Streaming Funds Recovery Pack ($7)](https://talyami.gumroad.com/l/artificial-streaming-funds-recovery-pack) |
 | **Adobe Stock Irregular-Sales Deactivation** | [Adobe Stock Suspension Evidence Readiness Scorer](https://talyami.github.io/n8n-invoice-extractor/tools/adobe-stock-suspension-evidence-checklist.html) | [Adobe Stock Suspension Appeal Pack ($7)](https://talyami.gumroad.com/l/adobe-stock-suspension-appeal-pack) |
 | **Freelance Hourly, Day & Project Pricing** | [Freelance Minimum Hourly, Day & Project Rate Calculator](https://talyami.github.io/n8n-invoice-extractor/tools/freelance-minimum-rate-calculator.html) | [Free Excel/Sheets Calculator ($0)](https://talyami.gumroad.com/l/free-freelance-rate-calculator) or [Full Freelance Client & Cash OS ($9 with code FIRST10)](https://talyami.gumroad.com/l/freelance-client-cash-os/FIRST10) |
-| **n8n AI Workflows (OpenAI / Groq / Local Ollama)** | [n8n 11-Rule Workflow Linter, Swapper & Cost Calculator](https://talyami.github.io/n8n-invoice-extractor/tools/n8n-invoice-extractor/) | [Free Invoice Extractor ($0)](https://talyami.gumroad.com/l/free-n8n-invoice-extractor), [All 5 Workflows ($9 with code FIRST10)](https://talyami.gumroad.com/l/ai-ops-n8n-pack/FIRST10), or [$150 Fixed-Scope Setup](https://talyami.github.io/n8n-invoice-extractor/tools/n8n-setup.html) |
+| **n8n 3.0 Migration & AI Workflows (OpenAI / Groq / Local Ollama)** | [n8n 3.0 Migration Checker](https://talyami.github.io/n8n-invoice-extractor/tools/n8n-invoice-extractor/n8n-3-migration-checker.html) & [14-Rule Workflow Linter](https://talyami.github.io/n8n-invoice-extractor/tools/n8n-invoice-extractor/) | [Free Invoice Extractor ($0)](https://talyami.gumroad.com/l/free-n8n-invoice-extractor), [All 5 n8n 3.0 Workflows ($9 with code FIRST10)](https://talyami.gumroad.com/l/ai-ops-n8n-pack/FIRST10), or [$150 n8n 3.0 Migration / Setup](https://talyami.github.io/n8n-invoice-extractor/tools/n8n-setup.html) |
 
 ## Live Hub
 

@@ -1,7 +1,7 @@
 {
   "name": "n8n-invoice-extractor-mcp",
-  "version": "1.5.0",
-  "description": "Native-node n8n Gmail invoice extractor + zero-dependency MCP server, CLI linter (11 checks), Claude/Copilot Agent Plugin, Agent Skill, and 1-click OpenAI/OpenRouter/Groq/Ollama swapper.",
+  "version": "1.6.0",
+  "description": "n8n 2.x & 3.0 verified Gmail invoice extractor + zero-dependency MCP server, 14-rule CLI/browser linter, n8n 3.0 migration checker, Claude/Copilot Agent Plugin, Agent Skill, and 1-click OpenAI/OpenRouter/Groq/Ollama swapper.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -22,6 +22,7 @@
   },
   "keywords": [
     "n8n",
+    "n8n-3.0",
     "mcp",
     "mcp-server",
     "agent-skill",

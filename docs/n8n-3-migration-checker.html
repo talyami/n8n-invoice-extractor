@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>n8n 3.0 Breaking-Change Checker &amp; Offline Migration Tool (Missing in n8n 3.5+)</title>
+  <meta name="description" content="Scan exported n8n 1.x and 2.x workflow JSON files offline for all 17+ nodes removed in n8n 3.0, AI Agent v1 modes, Execute Sub-workflow file/URL sources, and $evaluateExpression/$getPairedItem helpers. Auto-convert Function and Binary File nodes in one click." />
+  <link rel="canonical" href="https://talyami.github.io/n8n-invoice-extractor/n8n-3-migration-checker.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="n8n 3.0 Breaking-Change Checker &amp; Offline Migration Tool" />
+  <meta property="og:description" content="Since n8n 3.5.0 removed Settings > Migration Report on 3.x instances and n8n 1.x support ends Dec 31, 2026, scan your workflow JSONs locally in your browser before or after upgrading." />
+  <meta property="og:url" content="https://talyami.github.io/n8n-invoice-extractor/n8n-3-migration-checker.html" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"n8n 3.0 Breaking-Change Checker & Offline Migration Tool","url":"https://talyami.github.io/n8n-invoice-extractor/n8n-3-migration-checker.html","applicationCategory":"DeveloperApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Client-side n8n 3.0 readiness scanner and deterministic node auto-migrator for exported n8n 1.x and 2.x workflow JSON files."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is Settings > Migration Report missing in n8n 3.5.0 and newer?","acceptedAnswer":{"@type":"Answer","text":"n8n only displays the built-in 3.0 Migration Report on n8n 2.x instances (2.38.5+). Starting in n8n 3.5.0, 3.x instances hide the Migration Report, so workflows imported onto 3.x must be checked offline or via an MCP client."}},{"@type":"Question","name":"Which nodes fail outright on n8n 3.0?","acceptedAnswer":{"@type":"Answer","text":"n8n 3.0 removes Function, Function Item, Item Lists, Cron, Interval, Read/Write Binary File, Read PDF, HTML Extract, iCalendar, Convert to/from binary data, Workflow Trigger, AI Transform, legacy OpenAI/Assistant/Tool nodes, AI Agent v1 modes (Conversational, ReAct, SQL, Plan and Execute), Execute Sub-workflow Local File/URL sources, Edit Image v1/v1.1, and the $evaluateExpression() and $getPairedItem() helpers."}},{"@type":"Question","name":"Can I roll back from n8n 3.0 to n8n 2.x?","acceptedAnswer":{"@type":"Answer","text":"No. n8n 3.0 applies a one-way database migration and enables encryption key rotation by default. Rolling back requires restoring a pre-upgrade database backup together with your encryption key."}}]}</script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0ea5e9;
+      --amber: #f59e0b;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 64px; }
+    header { margin-bottom: 22px; border-bottom: 1px solid var(--border); padding-bottom: 18px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 14px; font-size: 0.88rem; }
+    .topbar a { color: var(--accent); text-decoration: none; }
+    .topbar a:hover { text-decoration: underline; }
+    h1 { margin: 0 0 8px; font-size: 1.78rem; letter-spacing: -0.02em; }
+    .sub { margin: 0; color: var(--muted); max-width: 820px; font-size: 0.98rem; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge { font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); color: var(--muted); }
+    .badge.alert { border-color: var(--amber); color: var(--amber); }
+    .grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.06rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    button, .btn-link {
+      appearance: none; border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      padding: 8px 12px; border-radius: 8px; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:hover, .btn-link:hover { border-color: var(--accent); }
+    button.primary, .btn-link.primary { background: var(--accent-2); border-color: var(--accent-2); color: #082f49; }
+    .btn-link.amber { background: var(--amber); border-color: var(--amber); color: #0f172a; }
+    textarea {
+      width: 100%; min-height: 340px; background: #0b1220; color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem;
+    }
+    .summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .pill { font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); }
+    .pill.ok { color: var(--ok); border-color: rgba(34, 197, 94, 0.4); }
+    .pill.err { color: var(--err); border-color: rgba(239, 68, 68, 0.45); }
+    .pill.warn { color: var(--amber); border-color: rgba(245, 158, 11, 0.45); }
+    .finding { background: #0b1220; border: 1px solid var(--border); border-left: 4px solid var(--amber); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.85rem; }
+    .finding.error { border-left-color: var(--err); }
+    .finding.pass { border-left-color: var(--ok); }
+    .finding-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.79rem; }
+    .finding-fix { margin-top: 6px; color: var(--accent); font-size: 0.82rem; }
+    .offer-box {
+      margin-top: 14px; background: linear-gradient(180deg, #162032 0%, #0b1220 100%);
+      border: 2px solid var(--amber); border-radius: 10px; padding: 14px;
+    }
+    .offer-box h3 { margin: 0 0 6px; font-size: 0.98rem; color: #fef3c7; }
+    .offer-box p { margin: 0 0 10px; font-size: 0.85rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+    .faq { margin-top: 18px; }
+    .faq-item { border-top: 1px solid var(--border); padding: 12px 0; }
+    .faq-q { font-weight: 700; margin-bottom: 4px; }
+    .faq-a { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="topbar">
+        <a href="./">&larr; Back to 14-Rule Workflow Linter &amp; LLM Swapper</a>
+        <div style="display:flex; gap:14px; flex-wrap:wrap;">
+          <a href="cost-calculator.html">LLM Cost Calculator</a>
+          <a href="tools/n8n-setup.html">$150 n8n 3.0 Migration &amp; Setup</a>
+          <a href="tools/">All Calculators</a>
+        </div>
+      </div>
+      <h1>n8n 3.0 Breaking-Change Checker &amp; Offline Migration Tool</h1>
+      <p class="sub">
+        n8n 3.0 removes 17+ legacy nodes, AI Agent v1 modes, Execute Sub-workflow file/URL sources, and <code>$evaluateExpression()</code> / <code>$getPairedItem()</code>. Starting in n8n 3.5.0, 3.x instances hide <code>Settings &gt; Migration Report</code>, and n8n 1.x reaches End-of-Life on December 31, 2026. Paste any exported JSON below to scan and auto-patch deterministic nodes locally in your browser.
+      </p>
+      <div class="badge-row">
+        <span class="badge alert">n8n 1.x EOL: Dec 31, 2026</span>
+        <span class="badge alert">Works Offline After n8n 3.5+ Hides Migration Report</span>
+        <span class="badge">100% Client-Side Browser Scan</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Paste or Drop Exported n8n 1.x / 2.x Workflow JSON</h2>
+        <div class="toolbar">
+          <button type="button" id="btnSampleV2">Load Broken n8n 2.x Sample</button>
+          <button type="button" id="btnSampleV3">Load Clean n8n 3.0 Workflow</button>
+          <button type="button" id="btnUpload">Upload .json</button>
+          <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
+          <button type="button" class="primary" id="btnScan">Scan for n8n 3.0 Blockers</button>
+        </div>
+        <textarea id="jsonInput" spellcheck="false" placeholder="Paste your exported n8n workflow JSON here..."></textarea>
+        <div class="toolbar" style="margin-top:10px; margin-bottom:0;">
+          <button type="button" class="primary" id="btnMigrate">Auto-Convert Safe Nodes (Function / Binary File / Workflow Trigger)</button>
+          <button type="button" id="btnDownload">Download Patched JSON</button>
+        </div>
+        <div id="migrateMsg" style="margin-top:8px; font-size:0.83rem; color:var(--accent);"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. n8n 3.0 Readiness Report</h2>
+        <div class="summary" id="summaryBar"></div>
+        <div id="findingsList"></div>
+
+        <div class="offer-box" id="conversionBox">
+          <h3 id="offerHeading">Need n8n 3.0-verified workflows or hands-on migration?</h3>
+          <p id="offerText">
+            Skip manual node rewrites: grab all 5 native-node n8n 2.x &amp; 3.0 verified business workflows (zero removed nodes, zero LangChain v1 Agent breakage) for <strong>$9 with code FIRST10</strong> (first 10 buyers, normally $29), or book a flat <strong>$150 Done-For-You n8n 3.0 Migration</strong> (up to 3 broken workflows converted and verified).
+          </p>
+          <div class="toolbar" style="margin-bottom:0;">
+            <a class="btn-link amber" href="https://talyami.gumroad.com/l/ai-ops-n8n-pack/FIRST10" target="_blank" rel="noopener">Get 5 n8n 3.0 Workflows ($9, Code FIRST10)</a>
+            <a class="btn-link primary" href="tools/n8n-setup.html">Book $150 n8n 3.0 Migration (Up to 3 Workflows)</a>
+            <a class="btn-link" href="https://talyami.gumroad.com/l/free-n8n-invoice-extractor" target="_blank" rel="noopener">Free n8n 3.0 Invoice Extractor ($0)</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Reference: Nodes &amp; Helpers Removed in n8n 3.0</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Removed Node / Feature</th>
+            <th>n8n 3.0 Replacement</th>
+            <th>Offline Auto-Convert</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Function</code> &amp; <code>Function Item</code></td><td><code>Code</code> v2 (<code>runOnceForAllItems</code> / <code>runOnceForEachItem</code>)</td><td>Yes (1-click above)</td></tr>
+          <tr><td><code>Read Binary File(s)</code> &amp; <code>Write Binary File</code></td><td><code>Read/Write Files from Disk</code> (<code>n8n-nodes-base.readWriteFile</code>)</td><td>Yes (1-click above)</td></tr>
+          <tr><td><code>Workflow Trigger</code></td><td><code>n8n Trigger</code> (<code>n8n-nodes-base.n8nTrigger</code>)</td><td>Yes (1-click above)</td></tr>
+          <tr><td><code>Item Lists</code></td><td><code>Split Out</code>, <code>Aggregate</code>, <code>Sort</code>, <code>Limit</code>, <code>Remove Duplicates</code>, or <code>Summarize</code></td><td>Manual / $150 Migration</td></tr>
+          <tr><td><code>Cron</code> &amp; <code>Interval</code></td><td><code>Schedule Trigger</code> (<code>n8n-nodes-base.scheduleTrigger</code>)</td><td>Manual / $150 Migration</td></tr>
+          <tr><td><code>AI Agent v1</code> (Conversational, ReAct, SQL, Plan &amp; Execute)</td><td><code>Tools Agent</code> (AI Agent v2+) or native <code>HTTP Request v4.2</code></td><td>Manual / $9 Native Pack</td></tr>
+          <tr><td><code>AI Transform</code></td><td><code>Code</code> v2 (AI Transform cannot execute on n8n 3.0)</td><td>Manual / $150 Migration</td></tr>
+          <tr><td><code>Execute Sub-workflow</code> (<code>localFile</code> / <code>url</code>)</td><td>Switch Source to <code>database</code> or inline <code>parameter</code></td><td>Manual / $150 Migration</td></tr>
+          <tr><td><code>$evaluateExpression()</code> &amp; <code>$getPairedItem()</code></td><td>Explicit JS expressions and <code>$('Node').all()</code> batch indexing</td><td>Manual / $150 Migration</td></tr>
+        </tbody>
+      </table>
+
+      <div class="faq">
+        <div class="faq-item">
+          <div class="faq-q">Why is Settings &gt; Migration Report missing on my n8n 3.x server?</div>
+          <p class="faq-a">n8n shipped the Migration Report for 2.x instances (2.38.5+) to prepare before upgrading. Starting in n8n 3.5.0, 3.x instances hide that report. You can scan exported JSON files right here or through our zero-dependency stdio MCP server (<code>npx github:talyami/n8n-invoice-extractor</code> / <code>node scripts/mcp-server.mjs</code>).</p>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Can I roll back from n8n 3.0 to n8n 2.x if a workflow fails?</div>
+          <p class="faq-a">No. The n8n 3.0 database migration and encryption key rotation are one-way. Rolling back requires restoring a full pre-upgrade database backup plus your original encryption key.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const N8N_V3_REMOVED_NODES = {
+      'n8n-nodes-base.function': { replacement: 'n8n-nodes-base.code (Code v2, Run Once for All Items)', autoMigratable: true },
+      'n8n-nodes-base.functionItem': { replacement: 'n8n-nodes-base.code (Code v2, Run Once for Each Item)', autoMigratable: true },
+      'n8n-nodes-base.itemLists': { replacement: 'Split Out, Aggregate, Sort, Limit, Remove Duplicates, or Summarize node', autoMigratable: false },
+      'n8n-nodes-base.cron': { replacement: 'n8n-nodes-base.scheduleTrigger (Schedule Trigger)', autoMigratable: false },
+      'n8n-nodes-base.interval': { replacement: 'n8n-nodes-base.scheduleTrigger (Schedule Trigger)', autoMigratable: false },
+      'n8n-nodes-base.readBinaryFile': { replacement: 'n8n-nodes-base.readWriteFile (Read/Write Files from Disk, operation: read)', autoMigratable: true },
+      'n8n-nodes-base.readBinaryFiles': { replacement: 'n8n-nodes-base.readWriteFile (Read/Write Files from Disk, operation: read)', autoMigratable: true },
+      'n8n-nodes-base.writeBinaryFile': { replacement: 'n8n-nodes-base.readWriteFile (Read/Write Files from Disk, operation: write)', autoMigratable: true },
+      'n8n-nodes-base.readPDF': { replacement: 'n8n-nodes-base.extractFromFile (Extract from File, operation: pdf)', autoMigratable: false },
+      'n8n-nodes-base.htmlExtract': { replacement: 'n8n-nodes-base.html (HTML node, operation: extractHtmlContent)', autoMigratable: false },
+      'n8n-nodes-base.iCalendar': { replacement: 'n8n-nodes-base.convertToFile (Convert to File, operation: iCal)', autoMigratable: false },
+      'n8n-nodes-base.moveBinaryData': { replacement: 'n8n-nodes-base.convertToFile or n8n-nodes-base.extractFromFile', autoMigratable: false },
+      'n8n-nodes-base.workflowTrigger': { replacement: 'n8n-nodes-base.n8nTrigger (n8n Trigger)', autoMigratable: true },
+      'n8n-nodes-base.aiTransform': { replacement: 'n8n-nodes-base.code (AI Transform cannot execute on n8n 3.0)', autoMigratable: false },
+      'n8n-nodes-base.openAi': { replacement: 'n8n-nodes-base.httpRequest (/v1/chat/completions) or current OpenAI node', autoMigratable: false },
+      '@n8n/n8n-nodes-langchain.openAiAssistant': { replacement: 'Current OpenAI node or native n8n-nodes-base.httpRequest', autoMigratable: false },
+      '@n8n/n8n-nodes-langchain.lmOpenAi': { replacement: '@n8n/n8n-nodes-langchain.lmChatOpenAi or native httpRequest', autoMigratable: false },
+      '@n8n/n8n-nodes-langchain.toolHttpRequest': { replacement: 'n8n-nodes-base.httpRequest connected to Tool input, or direct httpRequest', autoMigratable: false },
+      '@n8n/n8n-nodes-langchain.manualChatTrigger': { replacement: '@n8n/n8n-nodes-langchain.chatTrigger (Chat Trigger)', autoMigratable: false },
+      '@n8n/n8n-nodes-langchain.memoryChatRetriever': { replacement: 'Chat Memory Manager node or Chat Trigger session loading', autoMigratable: false }
+    };
+
+    const REMOVED_V3_AGENT_MODES = new Set(['conversationalAgent', 'reActAgent', 'sqlAgent', 'openAiFunctionsAgent', 'planAndExecuteAgent']);
+
+    const SAMPLE_BROKEN_V2 = {
+      name: 'Legacy Pre-3.0 Invoice & Agent Workflow',
+      nodes: [
+        { id: '1', name: 'Morning Cron', type: 'n8n-nodes-base.cron', typeVersion: 1, parameters: { triggerTimes: { item: [{ hour: 8 }] } } },
+        { id: '2', name: 'Read PDF Attachment', type: 'n8n-nodes-base.readBinaryFile', typeVersion: 1, parameters: { filePath: '/tmp/invoice.pdf', dataPropertyName: 'data' } },
+        { id: '3', name: 'Legacy ReAct Agent', type: '@n8n/n8n-nodes-langchain.agent', typeVersion: 1, parameters: { agent: 'reActAgent' } },
+        { id: '4', name: 'Dedupe Items', type: 'n8n-nodes-base.itemLists', typeVersion: 3, parameters: { operation: 'removeDuplicates' } },
+        { id: '5', name: 'Normalize Totals', type: 'n8n-nodes-base.function', typeVersion: 1, parameters: { functionCode: "return items.map(i => ({ json: { total: $evaluateExpression('{{$json.amount}}') } }));" } },
+        { id: '6', name: 'Call Helper Flow', type: 'n8n-nodes-base.executeWorkflow', typeVersion: 1, parameters: { source: 'localFile', workflowPath: '/data/sub.json' } }
+      ],
+      connections: {}
+    };
+
+    const SAMPLE_CLEAN_V3 = {
+      name: 'n8n 3.0 Verified Gmail Invoice Extractor',
+      nodes: [
+        { id: '1', name: 'Gmail Trigger (Invoices)', type: 'n8n-nodes-base.gmailTrigger', typeVersion: 1.1, parameters: {} },
+        { id: '2', name: 'Set Config', type: 'n8n-nodes-base.set', typeVersion: 3.4, parameters: { includeOtherFields: true, assignments: { assignments: [{ name: 'llm_endpoint', value: 'http://host.docker.internal:11434/v1/chat/completions' }, { name: 'llm_model', value: 'qwen2.5:7b' }, { name: 'max_tokens', value: 600 }, { name: 'timeout_ms', value: 30000 }] } } },
+        { id: '3', name: 'AI Extract Invoice JSON', type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, parameters: { url: "={{ $('Set Config').item.json.llm_endpoint }}", jsonBody: "={{ JSON.stringify({ model: $('Set Config').item.json.llm_model, max_tokens: 600, temperature: 0, messages: [] }) }}", options: { timeout: 30000 } } },
+        { id: '4', name: 'Parse & Normalize Fields', type: 'n8n-nodes-base.code', typeVersion: 2, parameters: { jsCode: 'try { JSON.parse("{}"); } catch (e) {} return $input.all();' } },
+        { id: '5', name: 'Upsert to Google Sheets', type: 'n8n-nodes-base.googleSheets', typeVersion: 4.5, parameters: { operation: 'appendOrUpdate', columns: { matchingColumns: ['email_id'] } } }
+      ],
+      connections: {}
+    };
+
+    function scanV3(workflow) {
+      const findings = [];
+      if (!workflow || !Array.isArray(workflow.nodes)) {
+        return [{ id: 'INVALID_JSON', severity: 'error', node: 'Workflow Root', message: 'Missing top-level "nodes" array.', fix: 'Export a valid n8n workflow JSON.' }];
+      }
+      for (const node of workflow.nodes) {
+        const type = String(node.type || '');
+        const version = Number(node.typeVersion || 1);
+        const params = node.parameters || {};
+        const paramsStr = JSON.stringify(params);
+
+        if (Object.prototype.hasOwnProperty.call(N8N_V3_REMOVED_NODES, type)) {
+          const info = N8N_V3_REMOVED_NODES[type];
+          findings.push({
+            id: 'N8N_V3_REMOVED_NODE',
+            severity: 'error',
+            node: node.name,
+            message: 'Node "' + type + '" was removed in n8n 3.0 and prevents workflow activation/execution.',
+            fix: 'Replace with ' + info.replacement + (info.autoMigratable ? ' (click Auto-Convert Safe Nodes).' : '.')
+          });
+        }
+        if (type === '@n8n/n8n-nodes-langchain.agent') {
+          const mode = String(params.agent || '');
+          if (version < 2 || (mode && REMOVED_V3_AGENT_MODES.has(mode))) {
+            findings.push({
+              id: 'N8N_V3_REMOVED_MODE_OR_VERSION',
+              severity: 'error',
+              node: node.name,
+              message: 'AI Agent v' + version + (mode ? ' (mode="' + mode + '")' : '') + ' was removed in n8n 3.0.',
+              fix: 'Rebuild with Tools Agent (v2+) or replace with native n8n-nodes-base.httpRequest.'
+            });
+          }
+        }
+        if (type === 'n8n-nodes-base.executeWorkflow' && (params.source === 'localFile' || params.source === 'url')) {
+          findings.push({
+            id: 'N8N_V3_REMOVED_MODE_OR_VERSION',
+            severity: 'error',
+            node: node.name,
+            message: 'Execute Sub-workflow source="' + params.source + '" was removed in n8n 3.0.',
+            fix: 'Switch Source to "database" or inline "parameter".'
+          });
+        }
+        if (type === 'n8n-nodes-base.editImage' && version < 2) {
+          findings.push({
+            id: 'N8N_V3_REMOVED_MODE_OR_VERSION',
+            severity: 'error',
+            node: node.name,
+            message: 'Edit Image v' + version + ' was removed in n8n 3.0.',
+            fix: 'Upgrade Edit Image to v2.'
+          });
+        }
+        if (/\$evaluateExpression\s*\(|\$getPairedItem\s*\(/.test(paramsStr)) {
+          findings.push({
+            id: 'N8N_V3_REMOVED_EXPRESSION_HELPER',
+            severity: 'error',
+            node: node.name,
+            message: 'Uses $evaluateExpression() or $getPairedItem(), both deleted in n8n 3.0.',
+            fix: "Rewrite using standard JS expressions and $('Node').all() indexing."
+          });
+        }
+      }
+      return findings;
+    }
+
+    function migrateV3(workflow) {
+      const cloned = JSON.parse(JSON.stringify(workflow));
+      let migrated = 0;
+      let manual = 0;
+      for (const node of cloned.nodes || []) {
+        const type = String(node.type || '');
+        const version = Number(node.typeVersion || 1);
+        const params = node.parameters || {};
+        if (type === 'n8n-nodes-base.function') {
+          node.type = 'n8n-nodes-base.code';
+          node.typeVersion = 2;
+          node.parameters = { mode: 'runOnceForAllItems', jsCode: String(params.functionCode || '').replace(/\bitems\b/g, '$input.all()') };
+          migrated++;
+        } else if (type === 'n8n-nodes-base.functionItem') {
+          node.type = 'n8n-nodes-base.code';
+          node.typeVersion = 2;
+          node.parameters = { mode: 'runOnceForEachItem', jsCode: String(params.functionCode || '') };
+          migrated++;
+        } else if (type === 'n8n-nodes-base.workflowTrigger') {
+          node.type = 'n8n-nodes-base.n8nTrigger';
+          node.typeVersion = 1;
+          node.parameters = { events: params.events || ['activate', 'update'] };
+          migrated++;
+        } else if (type === 'n8n-nodes-base.readBinaryFile' || type === 'n8n-nodes-base.readBinaryFiles') {
+          node.type = 'n8n-nodes-base.readWriteFile';
+          node.typeVersion = 1;
+          node.parameters = { operation: 'read', fileSelector: params.filePath || params.fileSelector || '', options: { dataPropertyName: params.dataPropertyName || 'data' } };
+          migrated++;
+        } else if (type === 'n8n-nodes-base.writeBinaryFile') {
+          node.type = 'n8n-nodes-base.readWriteFile';
+          node.typeVersion = 1;
+          node.parameters = { operation: 'write', fileName: params.fileName || '', dataPropertyName: params.dataPropertyName || 'data', options: {} };
+          migrated++;
+        } else if (
+          Object.prototype.hasOwnProperty.call(N8N_V3_REMOVED_NODES, type) ||
+          (type === '@n8n/n8n-nodes-langchain.agent' && (version < 2 || REMOVED_V3_AGENT_MODES.has(String(params.agent || '')))) ||
+          (type === 'n8n-nodes-base.executeWorkflow' && (params.source === 'localFile' || params.source === 'url')) ||
+          (type === 'n8n-nodes-base.editImage' && version < 2)
+        ) {
+          manual++;
+        }
+      }
+      return { workflow: cloned, migrated, manual };
+    }
+
+    const jsonInput = document.getElementById('jsonInput');
+    const summaryBar = document.getElementById('summaryBar');
+    const findingsList = document.getElementById('findingsList');
+    const migrateMsg = document.getElementById('migrateMsg');
+    const offerHeading = document.getElementById('offerHeading');
+    const offerText = document.getElementById('offerText');
+    const fileInput = document.getElementById('fileInput');
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderScan() {
+      let wf;
+      try {
+        wf = JSON.parse(jsonInput.value);
+      } catch (e) {
+        summaryBar.innerHTML = '<span class="pill err">Invalid JSON</span>';
+        findingsList.innerHTML = '<div class="finding error"><div class="finding-head"><span>JSON_PARSE_ERROR</span></div><div>' + esc(e.message) + '</div></div>';
+        return;
+      }
+      const findings = scanV3(wf);
+      const nodeCount = Array.isArray(wf.nodes) ? wf.nodes.length : 0;
+      summaryBar.innerHTML =
+        '<span class="pill">' + nodeCount + ' nodes</span>' +
+        '<span class="pill ' + (findings.length ? 'err' : 'ok') + '">' + findings.length + ' n8n 3.0 blockers</span>' +
+        '<span class="pill ' + (findings.length ? 'warn' : 'ok') + '">' + (findings.length ? 'BLOCKED ON N8N 3.0' : 'N8N 3.0 READY') + '</span>';
+
+      if (findings.length === 0) {
+        findingsList.innerHTML = '<div class="finding pass"><div class="finding-head"><span>N8N 3.0 COMPATIBLE</span></div><div>Zero removed n8n 3.0 nodes, legacy AI Agent v1 modes, file/URL sub-workflow sources, or deleted expression helpers detected.</div></div>';
+        offerHeading.textContent = 'Want 5 ready-to-import n8n 3.0 business workflows for $9?';
+        offerText.innerHTML = 'First 10 buyers get all 5 native-node n8n 2.x &amp; 3.0 verified workflows (Invoice Extractor, Lead Scorer, Support Triage, Content Repurposer, Daily Briefing) for <strong>$9 with code FIRST10</strong> (normally $29).';
+        return;
+      }
+
+      findingsList.innerHTML = findings.map((f) =>
+        '<div class="finding error">' +
+          '<div class="finding-head"><span>' + esc(f.id) + '</span><span>' + esc(f.node) + '</span></div>' +
+          '<div>' + esc(f.message) + '</div>' +
+          '<div class="finding-fix">Fix: ' + esc(f.fix) + '</div>' +
+        '</div>'
+      ).join('');
+
+      offerHeading.textContent = findings.length + ' n8n 3.0 blocker(s) found - replace fast or book a $150 migration';
+      offerText.innerHTML = 'Click <strong>Auto-Convert Safe Nodes</strong> on the left to rewrite Function/Binary/WorkflowTrigger nodes immediately. For unmapped nodes (<code>Item Lists</code>, <code>AI Agent v1</code>, <code>Cron</code>, <code>AI Transform</code>), either swap in our <strong>$9 n8n 3.0 Verified 5-Workflow Pack (code FIRST10)</strong> or book a flat <strong>$150 Done-For-You n8n 3.0 Migration</strong> (up to 3 workflows converted &amp; tested).';
+    }
+
+    document.getElementById('btnSampleV2').addEventListener('click', () => {
+      migrateMsg.textContent = '';
+      jsonInput.value = JSON.stringify(SAMPLE_BROKEN_V2, null, 2);
+      renderScan();
+    });
+    document.getElementById('btnSampleV3').addEventListener('click', () => {
+      migrateMsg.textContent = '';
+      jsonInput.value = JSON.stringify(SAMPLE_CLEAN_V3, null, 2);
+      renderScan();
+    });
+    document.getElementById('btnScan').addEventListener('click', () => {
+      migrateMsg.textContent = '';
+      renderScan();
+    });
+    document.getElementById('btnMigrate').addEventListener('click', () => {
+      try {
+        const wf = JSON.parse(jsonInput.value);
+        const res = migrateV3(wf);
+        jsonInput.value = JSON.stringify(res.workflow, null, 2);
+        migrateMsg.textContent = 'Auto-converted ' + res.migrated + ' deterministic node(s). ' + res.manual + ' node(s) require manual rewrite or $150 migration.';
+        renderScan();
+      } catch (e) {
+        migrateMsg.textContent = 'Invalid JSON: ' + e.message;
+      }
+    });
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      try {
+        const wf = JSON.parse(jsonInput.value);
+        const slug = String(wf.name || 'n8n-v3-migrated').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const blob = new Blob([JSON.stringify(wf, null, 2) + '\n'], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (slug || 'n8n-v3-migrated') + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        migrateMsg.textContent = 'Invalid JSON: ' + e.message;
+      }
+    });
+    document.getElementById('btnUpload').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) f.text().then((t) => { jsonInput.value = t; renderScan(); });
+    });
+
+    jsonInput.value = JSON.stringify(SAMPLE_BROKEN_V2, null, 2);
+    renderScan();
+  </script>
+</body>
+</html>
